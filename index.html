@@ -1916,6 +1916,42 @@
       justify-content: center;
     }
   }
+
+  /* Surgical fix 1: sembunyikan seluruh widget ChemBot saat siswa mengerjakan kuis. */
+  body.student-quiz-active .ai-widget {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Surgical fix 2: tampilkan artwork splash utuh pada layar HP portrait.
+     Rasio artwork asli 1648:927 (16:9); hotspot mengikuti posisi tombol pada artwork. */
+  @media screen and (max-width: 768px) and (orientation: portrait) {
+    .splash-screen.splash-lab-welcome {
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%) !important;
+    }
+    .splash-lab-welcome .splash-lab-art {
+      left: 0 !important;
+      top: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 100vw !important;
+      height: auto !important;
+      max-width: 100vw !important;
+      object-fit: contain !important;
+      object-position: center center !important;
+      transform: translateY(-50%) !important;
+      animation: none !important;
+    }
+    .splash-lab-welcome .splash-hotspot-start {
+      left: 36% !important;
+      top: calc(50% + 9.56vw) !important;
+      width: 28% !important;
+      height: 7.32vw !important;
+      transform: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1942,20 +1978,39 @@
         <button type="button" class="login-tab active" id="loginStudentTab" onclick="setLoginRole('student')">👩‍🔬 Siswa / Peneliti</button>
         <button type="button" class="login-tab" id="loginTeacherTab" onclick="setLoginRole('teacher')">👩‍🏫 Guru</button>
       </div>
+      <div class="login-submode-tabs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;">
+        <button type="button" class="login-tab active" id="loginModeTab" onclick="setLoginMode('login')">Masuk (Sudah Punya Akun)</button>
+        <button type="button" class="login-tab" id="registerModeTab" onclick="setLoginMode('register')">Daftar Baru (Register)</button>
+      </div>
       <div id="studentLoginForm">
-        <div class="form-group"><label class="form-label" for="loginStudentName">Nama Lengkap</label><input id="loginStudentName" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" /></div>
-        <div class="form-group"><label class="form-label" for="loginStudentNim">NIS / NIM</label><input id="loginStudentNim" type="text" autocomplete="username" placeholder="Masukkan NIS atau NIM" /></div>
-        <div class="form-group"><label class="form-label" for="loginStudentPassword">Kata Sandi</label><input id="loginStudentPassword" type="password" autocomplete="new-password" placeholder="Buat atau masukkan kata sandi" /></div>
-        <p class="login-note">Akun baru otomatis didaftarkan. Jika NIS/NIM sudah terdaftar, gunakan kata sandi akun sebelumnya.</p>
-        <button type="button" class="btn btn-primary login-submit" onclick="submitStudentLogin()">Masuk ke Laboratorium →</button>
+        <div id="studentLoginMode">
+          <div class="form-group"><label class="form-label" for="loginStudentName">Nama Lengkap atau NIS / NIM</label><input id="loginStudentName" type="text" autocomplete="username" placeholder="Masukkan nama atau NIS/NIM" /></div>
+          <div class="form-group"><label class="form-label" for="loginStudentPassword">Kata Sandi</label><input id="loginStudentPassword" type="password" autocomplete="current-password" placeholder="Kata sandi akun" /></div>
+          <button type="button" class="btn login-demo" onclick="fillDemoStudentLogin()">⚡ Gunakan Akun Demo Siswa</button>
+          <button type="button" class="btn btn-primary login-submit" onclick="submitStudentLogin()">Masuk ke Laboratorium →</button>
+        </div>
+        <div id="studentRegisterMode" style="display:none;">
+          <div class="form-group"><label class="form-label" for="registerStudentName">Nama Lengkap</label><input id="registerStudentName" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" /></div>
+          <div class="form-group"><label class="form-label" for="registerStudentNim">NIS / NIM</label><input id="registerStudentNim" type="text" autocomplete="username" placeholder="Masukkan NIS atau NIM" /></div>
+          <div class="form-group"><label class="form-label" for="registerStudentPassword">Kata Sandi</label><input id="registerStudentPassword" type="password" autocomplete="new-password" placeholder="Buat kata sandi (min. 4 karakter)" /></div>
+          <button type="button" class="btn login-demo" onclick="fillDemoStudentRegister()">⚡ Isi Data Demo Daftar Siswa</button>
+          <button type="button" class="btn btn-primary login-submit" onclick="registerStudentAccount()">Daftar & Masuk →</button>
+        </div>
       </div>
       <div id="teacherLoginForm" style="display:none;">
-        <div class="form-group"><label class="form-label" for="loginTeacherName">Nama Lengkap Guru</label><input id="loginTeacherName" type="text" autocomplete="name" placeholder="Nama lengkap guru" /></div>
-        <div class="form-group"><label class="form-label" for="loginTeacherNip">NIP</label><input id="loginTeacherNip" type="text" autocomplete="username" placeholder="Masukkan NIP" /></div>
-        <div class="form-group"><label class="form-label" for="loginTeacherPassword">Kata Sandi</label><input id="loginTeacherPassword" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi guru" /></div>
-        <button type="button" class="btn login-demo" onclick="fillDemoTeacher()">⚡ Gunakan Akun Demo Guru</button>
-        <p class="login-note">Akun demo: Guru RisywaChem · NIP 19860202202601001 · Kata sandi GURU2026</p>
-        <button type="button" class="btn btn-primary login-submit" onclick="submitTeacherLogin()">Masuk Mode Guru →</button>
+        <div id="teacherLoginMode">
+          <div class="form-group"><label class="form-label" for="loginTeacherName">Nama Lengkap Guru</label><input id="loginTeacherName" type="text" autocomplete="username" placeholder="Nama lengkap guru" /></div>
+          <div class="form-group"><label class="form-label" for="loginTeacherPassword">Kata Sandi</label><input id="loginTeacherPassword" type="password" autocomplete="current-password" placeholder="Kata sandi guru" /></div>
+          <button type="button" class="btn login-demo" onclick="fillDemoTeacherLogin()">⚡ Gunakan Akun Demo Guru</button>
+          <button type="button" class="btn btn-primary login-submit" onclick="submitTeacherLogin()">Masuk Mode Guru →</button>
+        </div>
+        <div id="teacherRegisterMode" style="display:none;">
+          <div class="form-group"><label class="form-label" for="registerTeacherName">Nama Lengkap Guru</label><input id="registerTeacherName" type="text" autocomplete="name" placeholder="Nama lengkap guru" /></div>
+          <div class="form-group"><label class="form-label" for="registerTeacherNip">NIP</label><input id="registerTeacherNip" type="text" autocomplete="username" placeholder="Masukkan NIP" /></div>
+          <div class="form-group"><label class="form-label" for="registerTeacherPassword">Kata Sandi</label><input id="registerTeacherPassword" type="password" autocomplete="new-password" placeholder="Buat kata sandi (min. 4 karakter)" /></div>
+          <button type="button" class="btn login-demo" onclick="fillDemoTeacherRegister()">⚡ Isi Data Demo Daftar Guru</button>
+          <button type="button" class="btn btn-primary login-submit" onclick="registerTeacherAccount()">Daftar & Masuk →</button>
+        </div>
       </div>
       <div class="login-alert" id="loginAlert" role="status" aria-live="polite"></div>
     </section>
@@ -3150,6 +3205,7 @@ function selectGrade(g) {
 }
 
 function goHome() {
+  document.body.classList.remove("student-quiz-active");
   sfxClick();
   currentChapter = null;
   applyChapterPalette(null);
@@ -3158,6 +3214,7 @@ function goHome() {
 }
 
 function openMissionsHub() {
+  document.body.classList.remove("student-quiz-active");
   sfxClick();
   currentChapter = null;
   applyChapterPalette(null);
@@ -3825,6 +3882,8 @@ function getQuizScore() {
 }
 
 function renderWorkspace() {
+  // ChemBot dan kalkulator dinonaktifkan khusus saat siswa mengerjakan Kuis Evaluasi.
+  document.body.classList.toggle("student-quiz-active", activeStage === 4 && !isTeacherMode());
   const ch = currentChapter;
   const view = document.getElementById("appView");
   const done = !!state.completed[ch.id];
@@ -4007,6 +4066,10 @@ function renderWorkspace() {
           💡 <strong>Latihan Interaktif</strong> akan muncul di akhir Tahap 2 setelah seluruh dialog materi (${totalCards} bagian) selesai dibaca.
         </div>
         `}
+
+        <div class="explore-source-note" style="margin-top:10px; padding:9px 12px; border-left:3px solid var(--accent-amber); border-radius:8px; background:var(--surface-soft, rgba(127,127,127,0.08)); color:var(--text-secondary); font-size:0.76rem; line-height:1.5;">
+          ${currentGrade === "X" ? "Sumber Referensi: Hermawan dkk. (2009). Aktif Belajar Kimia untuk SMA &amp; MA Kelas X." : currentGrade === "XI" ? "Sumber Referensi: Ramli dkk. (2022). Kimia untuk SMA/MA Kelas XI (Kemendikbudristek)." : "Sumber Referensi: Yuliani dkk. (2022). Kimia untuk SMA/MA Kelas XII (Kemendikbudristek)."}
+        </div>
 
         <div style="margin-top:18px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
           <button class="btn" onclick="goToStage(1)">← Kembali ke Briefing</button>
@@ -5684,13 +5747,65 @@ function openMediaInfoModal() {
     </div>
 
     <div class="sim-box">
-      <div style="font-size:0.74rem; font-weight:700; color:var(--accent-amber);">4. MATERI &amp; TUJUAN PEMBELAJARAN</div>
-      <ul style="font-size:0.85rem; color:var(--text-secondary); margin-top:6px; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
-        <li><strong>Kelas X:</strong> Struktur Atom &amp; SPU, Ikatan Kimia &amp; Bentuk Molekul, Hukum Dasar Kimia &amp; Konsep Mol, Stoikiometri Reaksi, serta Elektrolit &amp; Redoks.</li>
-        <li><strong>Kelas XI:</strong> Termokimia, Laju Reaksi &amp; Teori Tumbukan, Kesetimbangan Kimia, Larutan Asam-Basa &amp; Buffer, serta Titrasi &amp; KSP.</li>
-        <li><strong>Kelas XII:</strong> Larutan dan Koloid, Elektrokimia, Gugus Fungsi dalam Senyawa Karbon, serta Makromolekul Organik.</li>
-        <li><strong>Tujuan Pembelajaran:</strong> Membantu siswa memahami konsep kimia secara visual-interaktif, melatih perhitungan &amp; analisis soal, serta memantau capaian belajar.</li>
+      <div style="font-size:0.74rem; font-weight:700; color:var(--accent-amber);">4. LATAR BELAKANG MASALAH &amp; TUJUAN PENGEMBANGAN MEDIA</div>
+      <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px; display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">Latar Belakang Masalah (Sisi Siswa &amp; Guru):</div>
+          <ol style="padding-left:20px; display:flex; flex-direction:column; gap:5px;">
+            <li><strong>Pembelajaran Pasif &amp; Keterbatasan Praktikum:</strong> Keterbatasan peralatan dan bahan laboratorium di sekolah membuat siswa sering mempelajari konsep abstrak kimia hanya dengan membayangkannya atau menonton video satu arah yang contohnya terbatas dan tidak bisa diubah-ubah variabelnya secara mandiri [Sitasi Jurnal 1]. Selain itu, media belajar konvensional yang kaku membuat siswa mudah bosan dan enggan mengulang pelajaran saat berada di rumah [Sitasi Jurnal 2].</li>
+            <li><strong>Keterbatasan Waktu &amp; Pantauan Guru di Luar Kelas:</strong> Terbatasnya jam pelajaran di sekolah membuat guru sulit memantau perkembangan belajar dan latihan mandiri siswa di rumah, serta membutuhkan wadah fleksibel untuk menyesuaikan materi dan merekap hasil evaluasi siswa secara praktis [Sitasi Jurnal 3].</li>
+          </ol>
+        </div>
+        <div>
+          <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">Tujuan Pengembangan Media (Solusi Terpadu):</div>
+          <p style="margin-bottom:5px;">RisywaChem Quest dikembangkan sebagai media pembelajaran kimia interaktif berbasis laboratorium virtual dan gamifikasi (ditemani karakter Risywa &amp; Neo) yang menjembatani kebutuhan siswa dan guru:</p>
+          <ol style="padding-left:20px; display:flex; flex-direction:column; gap:5px;">
+            <li><strong>Bagi Siswa:</strong> Menyediakan laboratorium virtual interaktif di mana siswa bebas mengatur sendiri variabel eksperimen (seperti jumlah proton, elektron, dan reaksi kimia) dengan tampilan petualangan yang seru agar termotivasi belajar mandiri baik di sekolah maupun di rumah.</li>
+            <li><strong>Bagi Guru:</strong> Memudahkan guru dalam menyesuaikan slide materi maupun bank soal serta memantau langsung progres belajar, segel capaian, dan nilai kuis setiap siswa secara otomatis melalui Rapor Guru.</li>
+          </ol>
+        </div>
+      </div>
+      <ul style="font-size:0.85rem; color:var(--text-secondary); margin-top:10px; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+        <li><strong>Kelas X (5 Bab):</strong>
+          <ol style="padding-left:20px; margin-top:4px;">
+            <li>Sistem Periodik Unsur dan Struktur Atom</li>
+            <li>Ikatan Kimia</li>
+            <li>Tata Nama Senyawa dan Persamaan Reaksi</li>
+            <li>Hukum Dasar Kimia dan Perhitungan Kimia</li>
+            <li>Larutan Elektrolit dan Nonelektrolit</li>
+          </ol>
+        </li>
+        <li><strong>Kelas XI (5 Bab):</strong>
+          <ol style="padding-left:20px; margin-top:4px;">
+            <li>Struktur Atom dan Sistem Periodik Unsur</li>
+            <li>Ikatan Kimia</li>
+            <li>Stoikiometri</li>
+            <li>Hidrokarbon</li>
+            <li>Termokimia</li>
+          </ol>
+        </li>
+        <li><strong>Kelas XII (4 Bab):</strong>
+          <ol style="padding-left:20px; margin-top:4px;">
+            <li>Larutan dan Koloid</li>
+            <li>Elektrokimia</li>
+            <li>Gugus Fungsi dalam Senyawa Karbon</li>
+            <li>Makromolekul Organik</li>
+          </ol>
+        </li>
+        <li><strong>Tujuan Pembelajaran:</strong> Membantu siswa memahami konsep kimia secara visual-interaktif, melatih perhitungan dan analisis soal, serta memantau capaian belajar.</li>
       </ul>
+    </div>
+
+    <div class="sim-box">
+      <div style="font-size:0.74rem; font-weight:700; color:var(--accent-amber);">5. DAFTAR PUSTAKA &amp; REFERENSI</div>
+      <ol style="font-size:0.84rem; color:var(--text-secondary); margin-top:7px; padding-left:20px; display:flex; flex-direction:column; gap:8px;">
+        <li><strong>Referensi Kelas X:</strong> Hermawan, Sutarjawinata, P., &amp; Pratomo Al, H. (2009). <em>Aktif Belajar Kimia untuk SMA &amp; MA Kelas X.</em> Jakarta: Pusat Perbukuan, Departemen Pendidikan Nasional.</li>
+        <li><strong>Referensi Kelas XI:</strong> Ramli, M., Saridewi, N., Budhi, T. M., &amp; Suhendar, A. (2022). <em>Kimia untuk SMA/MA Kelas XI.</em> Jakarta: Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi.</li>
+        <li><strong>Referensi Kelas XII:</strong> Yuliani, G., Dianhar, H., &amp; Suhendar, A. (2022). <em>Kimia untuk SMA/MA Kelas XII.</em> Jakarta: Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi.</li>
+      </ol>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:10px; padding-top:8px; border-top:1px dashed var(--border-subtle);">
+        <em>Catatan: Daftar jurnal referensi pendukung akan ditambahkan di bagian ini.</em>
+      </div>
     </div>
   `;
   document.getElementById("infoModal").classList.add("open");
@@ -5722,11 +5837,47 @@ function saveCreatorProfile() {
 function getJuknisHtml() {
   return `
     <ol class="juknis-list" style="padding-left:20px; gap:8px;">
-      <li><strong>Verifikasi Identitas:</strong> Isi nama lengkap di beranda lalu klik <strong>✓ Verifikasi Identitas</strong>.</li>
-      <li><strong>Tahap 1 &amp; 2 (Briefing &amp; Eksplorasi):</strong> Pahami kasus &amp; target misi, lalu pelajari kartu konsep bab.</li>
-      <li><strong>Tahap 3 (Simulasi Lab):</strong> Ubah variabel simulasi dan tekan <strong>✓ Catat Hasil Simulasi</strong> untuk membuka kuis.</li>
-      <li><strong>Tahap 4 &amp; 5 (Kuis &amp; Klaim):</strong> Jawab minimal <strong>3/5</strong> soal benar untuk membuka klaim XP &amp; Segel serta lanjut ke bab berikutnya.</li>
-      <li><strong>Rapor &amp; Mode Guru:</strong> Guru masuk melalui Gerbang Masuk menggunakan akun demo yang tersedia di halaman login untuk meninjau progres seluruh siswa.</li>
+      <li>
+        <strong>Alur Masuk &amp; Peran Pengguna</strong>
+        <ol style="padding-left:20px; margin-top:7px;">
+          <li><strong>Splash Screen:</strong> Pada halaman pembuka RisywaChem Quest, tekan area/tombol <strong>Mulai Petualangan</strong> untuk menuju Gerbang Masuk.</li>
+          <li><strong>Gerbang Masuk:</strong> Pilih peran <strong>Siswa / Peneliti</strong> atau <strong>Guru</strong>, kemudian isi <strong>Nama Lengkap</strong>, <strong>NIS/NIM atau NIP</strong> sesuai peran, dan <strong>Kata Sandi</strong>. Jenjang kelas tidak dipilih pada tahap login. Akun siswa baru akan didaftarkan, sedangkan akun yang sudah terdaftar harus menggunakan kata sandi dan identitas yang sesuai.</li>
+          <li><strong>Masuk sesuai peran:</strong>
+            <ul style="padding-left:20px; margin-top:5px;">
+              <li><strong>Siswa / Peneliti:</strong> Setelah masuk, pilih jenjang <strong>Kelas X, XI, atau XII</strong> di beranda. Siswa dapat berpindah jenjang kapan saja, mengerjakan misi kastil secara bertahap, membuka segel bab setelah memenuhi syarat, dan mengumpulkan XP. Progres belajar disimpan berdasarkan akun siswa.</li>
+              <li><strong>Guru:</strong> Setelah login, pengguna langsung diarahkan ke <strong>Panel Kendali Guru</strong>. Guru dapat memantau rapor dan rekap nilai seluruh siswa, mereset progres siswa, mengelola materi pembelajaran dan bank soal kuis, serta membuka pratinjau briefing, materi, simulasi lab, dan kuis secara bebas tanpa mengikuti penguncian misi siswa.</li>
+            </ul>
+          </li>
+        </ol>
+      </li>
+      <li>
+        <strong>Alur Belajar Siswa di Dalam Setiap Misi Kastil (5 Tahap)</strong>
+        <ol style="padding-left:20px; margin-top:7px;">
+          <li><strong>Tahap 1 — Briefing &amp; Target Misi:</strong> Baca pengantar kasus yang disampaikan Kak Risywa dan Neo pada kartu briefing. Tekan tombol untuk beralih ke sisi/kartu <strong>Target Misi</strong>, pahami tujuan serta tantangan bab, lalu pilih tombol mulai eksplorasi materi.</li>
+          <li><strong>Tahap 2 — Eksplorasi Materi:</strong> Pelajari ringkasan konsep kimia melalui kartu materi interaktif. Gunakan tombol navigasi <strong>Sebelumnya</strong> dan <strong>Berikutnya</strong> untuk membaca slide secara bertahap. Selesaikan bagian materi dan latihan interaktif pencocokan pasangan yang tersedia pada akhir tahap ini.</li>
+          <li><strong>Tahap 3 — Simulasi Lab &amp; Pemahaman Eksperimen:</strong> Jalankan simulator pada bab yang dipelajari dan uji eksperimen dengan mengubah/menggeser variabel yang tersedia. Amati perubahan yang terjadi. Setelah melakukan pengujian, baca tiga analisis otomatis yang ditampilkan, yaitu <strong>Hasil Pengamatan</strong>, <strong>Penjelasan Ilmiah</strong>, dan <strong>Kesimpulan Eksperimen</strong>. Setelah memahami ketiganya dan memenuhi aktivitas pengujian yang diminta aplikasi, tekan tombol <strong>“Saya Paham Kesimpulan Eksperimen Ini”</strong> untuk mengonfirmasi pemahaman dan membuka kunci kuis. Tombol lama “Catat Hasil Simulasi” bukan lagi bagian dari prosedur konfirmasi tahap ini.</li>
+          <li><strong>Tahap 4 — Kuis Evaluasi &amp; Sistem XP:</strong> Kerjakan <strong>5 soal evaluasi pada setiap bab</strong> secara berurutan. Setiap soal memiliki timer <strong>15 detik</strong>. Jika waktu habis, soal <strong>tidak hangus</strong> dan tetap dapat dijawab, tetapi bonus kecepatan tidak lagi diperoleh. Setiap jawaban benar pada penyelesaian pertama memberikan <strong>50 XP dasar</strong>; jawaban benar yang dikirim sebelum 15 detik habis memperoleh tambahan <strong>15 XP Bonus Kecepatan</strong>. XP merupakan poin pengalaman, sedangkan nilai kuis yang dicatat pada rapor tetap dihitung pada skala <strong>0–100</strong>. Guru dapat mengelola isi bank soal melalui Panel Kendali Guru.</li>
+          <li><strong>Tahap 5 — Klaim Segel &amp; Debrief:</strong> Tinjau skor, nilai rapor, perolehan XP, apresiasi, dan ringkasan pembelajaran bab. Untuk membuka segel dan melanjutkan ke bab berikutnya, capai sekurang-kurangnya <strong>60% jawaban benar</strong> (setara <strong>3 dari 5 soal</strong> pada susunan awal). Setelah itu, klaim XP dan segel bab, lalu lanjutkan petualangan ke misi berikutnya.</li>
+        </ol>
+      </li>
+      <li>
+        <strong>Fitur Pendukung &amp; Tombol Bantuan</strong>
+        <ul style="padding-left:20px; margin-top:7px;">
+          <li><strong>Info Media:</strong> Membuka informasi dan identitas media pembelajaran RisywaChem Quest.</li>
+          <li><strong>Suara / Audio:</strong> Mengaktifkan atau membisukan efek suara antarmuka dan interaksi.</li>
+          <li><strong>Mode Gelap / Terang:</strong> Mengganti tampilan aplikasi antara tema gelap dan tema terang.</li>
+          <li><strong>ChemBot &amp; Kalkulator Kimia:</strong> Membantu pengguna menanyakan konsep atau melakukan perhitungan kimia cepat melalui panel asisten di aplikasi.</li>
+          <li><strong>Ganti Akun / Keluar:</strong> Mengakhiri sesi akun yang sedang digunakan dan kembali ke Gerbang Masuk. Progres yang sudah tersimpan tidak dihapus hanya karena pengguna keluar.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Catatan Penggunaan</strong>
+        <ul style="padding-left:20px; margin-top:7px;">
+          <li>Gunakan akun masing-masing agar progres dan hasil belajar tersimpan pada profil yang benar.</li>
+          <li>Siswa mengikuti urutan misi dan menyelesaikan tahap yang terkunci sebelum melanjutkan. Guru menggunakan Panel Kendali Guru untuk pemantauan, pengelolaan konten, dan pratinjau pembelajaran.</li>
+          <li>Fitur penyimpanan akun, progres, dan perubahan konten guru berjalan pada penyimpanan lokal browser/perangkat yang digunakan.</li>
+        </ul>
+      </li>
     </ol>
   `;
 }
@@ -6669,5 +6820,106 @@ function exportTeacherProgressCSV(){
 }
 
 </script>
+
+<script>
+const RISYWA_DEMO_STUDENT = {name:"Siswa Demo RisywaChem",nim:"DEMO2026",password:"SISWA2026"};
+let activeLoginMode="login";
+function setLoginMode(mode){
+ activeLoginMode=mode==="register"?"register":"login";
+ document.getElementById("loginModeTab")?.classList.toggle("active",activeLoginMode==="login");
+ document.getElementById("registerModeTab")?.classList.toggle("active",activeLoginMode==="register");
+ ["studentLoginMode","teacherLoginMode"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=activeLoginMode==="login"?"":"none";});
+ ["studentRegisterMode","teacherRegisterMode"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=activeLoginMode==="register"?"":"none";});
+ setLoginAlert("");
+}
+function setLoginRole(role){
+ activeLoginRole=role==="teacher"?"teacher":"student";
+ document.getElementById("loginStudentTab")?.classList.toggle("active",activeLoginRole==="student");
+ document.getElementById("loginTeacherTab")?.classList.toggle("active",activeLoginRole==="teacher");
+ const sf=document.getElementById("studentLoginForm"),tf=document.getElementById("teacherLoginForm");
+ if(sf)sf.style.display=activeLoginRole==="student"?"":"none";
+ if(tf)tf.style.display=activeLoginRole==="teacher"?"":"none";
+ setLoginMode("login");setLoginAlert("");
+}
+function fillDemoStudentLogin(){
+ document.getElementById("loginStudentName").value=RISYWA_DEMO_STUDENT.name;
+ document.getElementById("loginStudentPassword").value=RISYWA_DEMO_STUDENT.password;
+ setLoginAlert("Data demo siswa terisi. Klik Masuk ke Laboratorium.",true);
+}
+function fillDemoStudentRegister(){
+ document.getElementById("registerStudentName").value="Siswa Demo Pendaftar";
+ document.getElementById("registerStudentNim").value="DEMO-DAFTAR-X";
+ document.getElementById("registerStudentPassword").value="DEMO2026";
+ setLoginAlert("Data demo pendaftaran siswa terisi.",true);
+}
+function fillDemoTeacherLogin(){
+ document.getElementById("loginTeacherName").value=RISYWA_DEMO_TEACHER.name;
+ document.getElementById("loginTeacherPassword").value=RISYWA_DEMO_TEACHER.password;
+ setLoginAlert("Data demo guru terisi. Klik Masuk Mode Guru.",true);
+}
+function fillDemoTeacherRegister(){
+ document.getElementById("registerTeacherName").value="Guru Demo Pendaftar";
+ document.getElementById("registerTeacherNip").value="19900101202600099";
+ document.getElementById("registerTeacherPassword").value="DEMO2026";
+ setLoginAlert("Data demo pendaftaran guru terisi.",true);
+}
+function findAccountByRoleAndIdentity(accounts,role,identity){
+ const normalized=risywaAccountKey(identity);
+ return Object.values(accounts).find(a=>a&&a.role===role&&(risywaAccountKey(a.name)===normalized||risywaAccountKey(a.nim||a.nip||"")===normalized));
+}
+function registerStudentAccount(){
+ const name=document.getElementById("registerStudentName").value.trim(),nim=document.getElementById("registerStudentNim").value.trim(),password=document.getElementById("registerStudentPassword").value;
+ if(!name||!nim||!password){setLoginAlert("Nama lengkap, NIS/NIM, dan kata sandi wajib diisi.");return;}
+ if(password.length<4){setLoginAlert("Kata sandi minimal 4 karakter.");return;}
+ const accounts=readRisywaAccounts(),key=risywaAccountKey(nim);
+ if(!key||accounts[key]){setLoginAlert("NIS/NIM sudah terdaftar atau tidak valid. Gunakan identitas lain.");return;}
+ accounts[key]={role:"student",name,nim,password,createdAt:new Date().toISOString()};
+ if(!writeRisywaAccounts(accounts)){setLoginAlert("Penyimpanan localStorage gagal.");return;}
+ document.getElementById("loginStudentName").value=name;document.getElementById("loginStudentPassword").value=password;
+ setLoginAlert("Akun berhasil didaftarkan. Menyiapkan beranda...",true);
+ submitStudentLogin();
+}
+function registerTeacherAccount(){
+ const name=document.getElementById("registerTeacherName").value.trim(),nip=document.getElementById("registerTeacherNip").value.trim(),password=document.getElementById("registerTeacherPassword").value;
+ if(!name||!nip||!password){setLoginAlert("Nama guru, NIP, dan kata sandi wajib diisi.");return;}
+ if(password.length<4){setLoginAlert("Kata sandi minimal 4 karakter.");return;}
+ const accounts=readRisywaAccounts(),key=risywaAccountKey(nip);
+ if(!key||accounts[key]){setLoginAlert("NIP sudah terdaftar atau tidak valid.");return;}
+ accounts[key]={role:"teacher",name,nip,password,createdAt:new Date().toISOString()};
+ if(!writeRisywaAccounts(accounts)){setLoginAlert("Penyimpanan localStorage gagal.");return;}
+ authenticateTeacher(name,nip);
+}
+function submitStudentLogin(){
+ const identity=document.getElementById("loginStudentName").value.trim(),password=document.getElementById("loginStudentPassword").value;
+ if(!identity||!password){setLoginAlert("Nama atau NIS/NIM dan kata sandi wajib diisi.");return;}
+ let account=null;
+ if(risywaAccountKey(identity)===risywaAccountKey(RISYWA_DEMO_STUDENT.name)||risywaAccountKey(identity)===risywaAccountKey(RISYWA_DEMO_STUDENT.nim)){
+ if(password===RISYWA_DEMO_STUDENT.password)account={...RISYWA_DEMO_STUDENT,role:"student"};
+ else {setLoginAlert("Kata sandi akun demo siswa tidak sesuai.");return;}
+ } else account=findAccountByRoleAndIdentity(readRisywaAccounts(),"student",identity);
+ if(!account||account.password!==password){setLoginAlert("Akun siswa tidak ditemukan atau kata sandi salah. Silakan daftar terlebih dahulu.");return;}
+ const nim=account.nim,key=risywaAccountKey(nim),name=account.name;
+ const oldProfile=state.students&&state.students[key];
+ state.userRole="student";state.teacherMode=false;state.teacherPreviewMode=false;state.studentName=name;state.studentNim=nim;state.studentIdCode=nim;state.verified=true;
+ state.grade=(oldProfile&&oldProfile.grade)||state.grade||"X";currentGrade=state.grade;
+ state.xp=Number(oldProfile&&oldProfile.xp)||0;state.completed={...(oldProfile&&oldProfile.completed||{})};state.chapterResults={...(oldProfile&&oldProfile.chapterResults||{})};
+ state.students=state.students||{};state.students[key]={...(oldProfile||{}),role:"student",name,nim,idCode:nim,verified:true,grade:state.grade,xp:state.xp,completed:{...state.completed},chapterResults:{...state.chapterResults}};
+ state.activeStudentKey=key;saveState();enterAuthenticatedApp();showToast("Selamat datang, "+name+"!");
+}
+function submitTeacherLogin(){
+ const identity=document.getElementById("loginTeacherName").value.trim(),password=document.getElementById("loginTeacherPassword").value;
+ if(!identity||!password){setLoginAlert("Nama guru dan kata sandi wajib diisi.");return;}
+ if(identity.toLowerCase()===RISYWA_DEMO_TEACHER.name.toLowerCase()&&password===RISYWA_DEMO_TEACHER.password){authenticateTeacher(RISYWA_DEMO_TEACHER.name,RISYWA_DEMO_TEACHER.nip);return;}
+ const account=findAccountByRoleAndIdentity(readRisywaAccounts(),"teacher",identity);
+ if(!account||account.password!==password){setLoginAlert("Akun guru tidak ditemukan atau kata sandi salah.");return;}
+ authenticateTeacher(account.name,account.nip);
+}
+function authenticateTeacher(name,nip){
+ state.userRole="teacher";state.teacherMode=true;state.teacherPreviewMode=false;state.studentName=name;state.studentNim="";state.studentIdCode=nip;state.verified=true;state.activeStudentKey="";
+ if(typeof sanitizeStudentProfiles==="function")sanitizeStudentProfiles();
+ state.xp=0;state.completed={};state.chapterResults={};currentGrade=state.grade||"X";saveState();enterAuthenticatedApp();showToast("Mode Guru aktif. Rapor hanya memuat akun siswa.");
+}
+</script>
+
 </body>
 </html>
