@@ -2015,7 +2015,18 @@
 }
 
 </style>
-</head>
+
+<style id="teacher-whitelist-surgical">
+  #loginGate .login-form-side { position:relative; }
+  #loginGate .login-form-side .login-alert { min-height:24px; }
+  #loginGate .login-form-side select { width:100%;background:#f8fbfd;color:#15384f;border:1px solid #cbdde8;border-radius:12px;padding:10px 12px;font:inherit; }
+  #infoModalBody .whitelist-register { display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;margin:12px 0;padding:13px;border:1px solid var(--border-subtle);border-radius:14px;background:var(--surface-elevated); }
+  #infoModalBody .whitelist-register label { display:block;font-size:.74rem;font-weight:800;color:var(--text-secondary);margin-bottom:4px; }
+  #infoModalBody .whitelist-register input,#infoModalBody .whitelist-register select { width:100%;min-width:0; }
+  #infoModalBody .whitelist-register button { white-space:nowrap; }
+  @media(max-width:700px){#infoModalBody .whitelist-register{grid-template-columns:1fr 1fr}#infoModalBody .whitelist-register .wide{grid-column:1/-1}}
+</style>
+\n</head>
 <body>
 <div class="bg-decor"></div>
 
@@ -2030,52 +2041,30 @@
       <h1>Selamat datang, Peneliti!</h1>
       <p>Risywa dan Neo siap menemanimu menjelajahi laboratorium kimia. Masuk dengan identitasmu untuk menyimpan progres belajar secara terpisah.</p>
       <div class="login-mascots" id="loginMascots"></div>
-      <div class="login-identity-mini">🔐 Akun disimpan di perangkat ini menggunakan penyimpanan lokal browser.</div>
     </section>
     <section class="login-form-side">
-      <div style="font-size:.75rem;font-weight:900;letter-spacing:.14em;color:#0891b2;">RISYWACHEM QUEST</div>
+      <div id="secretTeacherTrigger" aria-label="RISYWACHEM QUEST"
+           style="font-size:.75rem;font-weight:900;letter-spacing:.14em;color:#0891b2;user-select:none;">
+        RISYWACHEM QUEST
+      </div>
       <h2 style="color:#15384f;margin-top:5px;">Gerbang Masuk</h2>
-      <p style="color:#6a8495;font-size:.84rem;">Pilih peran, lalu masukkan identitas dan kata sandi.</p>
-      <div class="login-tabs">
-        <button type="button" class="login-tab active" id="loginStudentTab" onclick="setLoginRole('student')">👩‍🔬 Siswa / Peneliti</button>
-        <button type="button" class="login-tab" id="loginTeacherTab" onclick="setLoginRole('teacher')">👩‍🏫 Guru</button>
-      </div>
-      <div class="login-tabs login-submode-tabs">
-        <button type="button" class="login-tab active" id="loginModeTab" onclick="setLoginMode('login')">Login</button>
-        <button type="button" class="login-tab" id="registerModeTab" onclick="setLoginMode('register')">Register</button>
-      </div>
+      <p style="color:#6a8495;font-size:.84rem;">Login khusus siswa yang telah didaftarkan oleh Guru.</p>
       <div id="studentLoginForm">
-        <div id="studentLoginMode">
-          <div class="form-group"><label class="form-label" for="loginStudentName">Nama Lengkap atau NIS / NIM</label><input id="loginStudentName" type="text" autocomplete="username" placeholder="Masukkan nama atau NIS/NIM" /></div>
-          <div class="form-group"><label class="form-label" for="loginStudentPassword">Kata Sandi</label><input id="loginStudentPassword" type="password" autocomplete="current-password" placeholder="Kata sandi akun" /></div>
-          <button type="button" class="btn login-demo" onclick="fillDemoStudentLogin()">⚡ Gunakan Akun Demo Siswa</button>
+        <div class="form-group"><label class="form-label" for="loginStudentName">Nama Lengkap</label><input id="loginStudentName" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" /></div>
+        <div class="form-group"><label class="form-label" for="loginStudentNim">NIS</label><input id="loginStudentNim" type="text" inputmode="numeric" autocomplete="username" placeholder="Masukkan NIS" /></div>
+        <div class="form-group"><label class="form-label" for="loginStudentPassword">Kata Sandi</label><input id="loginStudentPassword" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi dari Guru" /></div>
+        <div class="form-group"><label class="form-label" for="loginStudentGrade">Kelas</label>
+          <select id="loginStudentGrade">
+            <option value="X">Kelas X</option><option value="XI">Kelas XI</option><option value="XII">Kelas XII</option>
+          </select>
+        </div>
           <button type="button" class="btn btn-primary login-submit" onclick="submitStudentLogin()">Masuk ke Laboratorium →</button>
-        </div>
-        <div id="studentRegisterMode" style="display:none;">
-          <div class="form-group"><label class="form-label" for="registerStudentName">Nama Lengkap</label><input id="registerStudentName" type="text" autocomplete="name" placeholder="Masukkan nama lengkap" /></div>
-          <div class="form-group"><label class="form-label" for="registerStudentNim">NIS / NIM</label><input id="registerStudentNim" type="text" autocomplete="username" placeholder="Masukkan NIS atau NIM" /></div>
-          <div class="form-group"><label class="form-label" for="registerStudentPassword">Kata Sandi</label><input id="registerStudentPassword" type="password" autocomplete="new-password" placeholder="Buat kata sandi (min. 4 karakter)" /></div>
-          <button type="button" class="btn login-demo" onclick="fillDemoStudentRegister()">⚡ Isi Data Demo Daftar Siswa</button>
-          <button type="button" class="btn btn-primary login-submit" onclick="registerStudentAccount()">Daftar & Masuk →</button>
-        </div>
-      </div>
-      <div id="teacherLoginForm" style="display:none;">
-        <div id="teacherLoginMode">
-          <div class="form-group"><label class="form-label" for="loginTeacherName">Nama Lengkap Guru</label><input id="loginTeacherName" type="text" autocomplete="username" placeholder="Nama lengkap guru" /></div>
-          <div class="form-group"><label class="form-label" for="loginTeacherPassword">Kata Sandi</label><input id="loginTeacherPassword" type="password" autocomplete="current-password" placeholder="Kata sandi guru" /></div>
-          <button type="button" class="btn login-demo" onclick="fillDemoTeacherLogin()">⚡ Gunakan Akun Demo Guru</button>
-          <button type="button" class="btn btn-primary login-submit" onclick="submitTeacherLogin()">Masuk Mode Guru →</button>
-        </div>
-        <div id="teacherRegisterMode" style="display:none;">
-          <div class="form-group"><label class="form-label" for="registerTeacherName">Nama Lengkap Guru</label><input id="registerTeacherName" type="text" autocomplete="name" placeholder="Nama lengkap guru" /></div>
-          <div class="form-group"><label class="form-label" for="registerTeacherNip">NIP</label><input id="registerTeacherNip" type="text" autocomplete="username" placeholder="Masukkan NIP" /></div>
-          <div class="form-group"><label class="form-label" for="registerTeacherPassword">Kata Sandi</label><input id="registerTeacherPassword" type="password" autocomplete="new-password" placeholder="Buat kata sandi (min. 4 karakter)" /></div>
-          <button type="button" class="btn login-demo" onclick="fillDemoTeacherRegister()">⚡ Isi Data Demo Daftar Guru</button>
-          <button type="button" class="btn btn-primary login-submit" onclick="registerTeacherAccount()">Daftar & Masuk →</button>
-        </div>
       </div>
       <div class="login-alert" id="loginAlert" role="status" aria-live="polite"></div>
     </section>
+    <!-- PERBAIKAN LOGIN GURU: ikon atom rahasia ditempatkan kecil di sudut kanan bawah kartu login -->
+    <button type="button" id="loginTeacherAtomTrigger"
+      class="login-teacher-atom-trigger" aria-label="">⚛️</button>
   </div>
 </div>
 
@@ -2178,7 +2167,6 @@ function enterRisywaChem() {
 }
 
 const STORAGE_KEY = "chemquest_v33_state";
-const TEACHER_PIN = "2026";
 
 const CURRICULUM = {
   X: [
@@ -2187,6 +2175,7 @@ const CURRICULUM = {
       summary: "Perkembangan sistem periodik, model atom, konfigurasi elektron, dan sifat periodik unsur.",
       caseBrief: "Tim laboratorium menemukan beberapa kartu unsur yang perlu diidentifikasi. Kamu harus menelusuri perkembangan tabel periodik dan membaca struktur atom agar dapat menentukan posisi serta sifat unsur.",
       targetGoal: "Menjelaskan perkembangan sistem periodik unsur serta menganalisis struktur atom, konfigurasi elektron, massa atom relatif, dan kecenderungan sifat periodik unsur.",
+      phaseE: "Pada akhir Fase E, peserta didik mampu memahami struktur atom dan aplikasinya dalam nanoteknologi, serta menerapkan konsep dasar kimia dalam perhitungan kimia (massa atom relatif dan massa molekul relatif) untuk menjelaskan fenomena dalam kehidupan sehari-hari.",
       coverage: ["Perkembangan sistem periodik: Triade Dobereiner, Oktaf Newlands, tabel Mendeleev, dan sistem periodik modern.", "Struktur atom: nomor atom, nomor massa, dan model-model atom.", "Konfigurasi elektron dan hubungannya dengan letak unsur serta sifat periodik.", "Massa atom relatif (Ar) dan massa molekul relatif (Mr)."],
       takeaway: "Letak unsur dan sifat periodiknya berkaitan dengan nomor atom serta konfigurasi elektronnya.",
       slides: [
@@ -2209,6 +2198,7 @@ const CURRICULUM = {
       summary: "Pembentukan ikatan ion dan kovalen serta kaitannya dengan sifat fisik senyawa.",
       caseBrief: "Dua bahan di laboratorium memiliki sifat fisik berbeda. Tim perlu memahami bagaimana atom-atom berikatan agar dapat menjelaskan perbedaan sifat senyawanya.",
       targetGoal: "Membandingkan proses pembentukan ikatan ion dan ikatan kovalen serta menghubungkannya dengan sifat fisik senyawa.",
+      phaseE: "Pada akhir Fase E, peserta didik mampu menjelaskan keterkaitan konfigurasi elektron dengan kestabilan atom, menganalisis proses pembentukan ikatan ion dan kovalen, serta menghubungkan jenis ikatan dan kepolaran dengan sifat fisik senyawa dalam kehidupan sehari-hari.",
       coverage: ["Ikatan ion dan proses pembentukan senyawa ion.", "Ikatan kovalen dan proses pembentukan senyawa kovalen.", "Ikatan kovalen polar dan nonpolar.", "Hubungan jenis ikatan dengan sifat fisik senyawa."],
       takeaway: "Jenis ikatan dan susunan partikel dalam senyawa memengaruhi sifat fisiknya.",
       slides: [
@@ -2230,6 +2220,7 @@ const CURRICULUM = {
       summary: "Tata nama senyawa anorganik dan organik sederhana serta penulisan dan penyetaraan persamaan reaksi.",
       caseBrief: "Label beberapa botol reagen di laboratorium tertukar antara nama dan rumus kimianya. Kamu harus mengidentifikasi senyawa dan menuliskan persamaan reaksi dengan benar agar praktikum dapat dilanjutkan.",
       targetGoal: "Memberi nama senyawa biner dan poliatomik sederhana, baik anorganik maupun organik, serta menuliskan dan menyetarakan persamaan reaksinya.",
+      phaseE: "Pada akhir Fase E, peserta didik mampu menggunakan simbol, rumus, dan tata nama kimia untuk merepresentasikan zat, serta menuliskan dan menyetarakan persamaan reaksi sebagai bentuk komunikasi perubahan kimia secara tepat.",
       coverage: ["Tata nama senyawa anorganik biner.", "Tata nama senyawa anorganik poliatomik.", "Tata nama senyawa organik sederhana.", "Penulisan rumus kimia dari nama senyawa dan sebaliknya.", "Penulisan serta penyetaraan persamaan reaksi kimia."],
       takeaway: "Nama senyawa harus sesuai dengan rumus kimianya, sedangkan persamaan reaksi setara menunjukkan jumlah atom tiap unsur yang sama di kedua ruas.",
       slides: [
@@ -2251,6 +2242,7 @@ const CURRICULUM = {
       summary: "Hukum-hukum dasar kimia, konsep mol, massa molar, dan perhitungan stoikiometri sederhana.",
       caseBrief: "Sebelum membuat larutan dan menjalankan reaksi, tim harus memastikan massa zat sesuai hukum dasar kimia serta menghitung jumlah zat yang diperlukan secara tepat.",
       targetGoal: "Menunjukkan berlakunya hukum-hukum dasar kimia melalui percobaan dan menerapkan konsep mol dalam perhitungan kimia.",
+      phaseE: "Pada akhir Fase E, peserta didik mampu menerapkan hukum-hukum dasar kimia melalui kegiatan pengamatan atau percobaan, menggunakan konsep mol dan tetapan Avogadro, serta melakukan perhitungan stoikiometri untuk menjelaskan hubungan kuantitatif dalam reaksi kimia dan penerapannya dalam kehidupan sehari-hari.",
       coverage: ["Hukum kekekalan massa (Lavoisier).", "Hukum perbandingan tetap (Proust) dan hukum dasar lain sesuai pembahasan buku.", "Konsep mol dan tetapan Avogadro.", "Massa molar serta hubungan mol dengan massa dan jumlah partikel.", "Penerapan konsep mol dalam perhitungan stoikiometri."],
       takeaway: "Hukum dasar kimia menjadi landasan perhitungan; konsep mol menghubungkan massa, jumlah partikel, dan volume gas.",
       slides: [
@@ -2272,6 +2264,7 @@ const CURRICULUM = {
       summary: "Pengelompokan larutan berdasarkan daya hantar listrik serta perbedaan elektrolit kuat, lemah, dan nonelektrolit.",
       caseBrief: "Tim laboratorium menerima tiga sampel cairan tanpa label. Dengan alat uji daya hantar listrik, kamu harus menentukan sampel yang menghasilkan ion bebas dan membedakan kekuatan elektrolitnya.",
       targetGoal: "Mengidentifikasi sifat larutan elektrolit dan nonelektrolit berdasarkan kemampuan larutan menghantarkan arus listrik.",
+      phaseE: "Pada akhir Fase E, peserta didik mampu mengidentifikasi karakteristik larutan elektrolit dan nonelektrolit melalui percobaan daya hantar listrik, menjelaskan hubungan keberadaan ion dalam larutan dengan kemampuan menghantarkan arus listrik, serta mengaitkan hasil pengamatan dengan pemanfaatan larutan dalam kehidupan sehari-hari.",
       coverage: ["Pengertian larutan elektrolit dan nonelektrolit.", "Ciri-ciri larutan elektrolit kuat, elektrolit lemah, dan nonelektrolit.", "Hubungan ionisasi atau disosiasi dengan daya hantar listrik.", "Pengujian daya hantar listrik melalui nyala lampu dan gelembung gas.", "Contoh senyawa ion dan senyawa kovalen polar yang membentuk larutan elektrolit."],
       takeaway: "Daya hantar listrik larutan ditentukan oleh keberadaan dan jumlah ion bebas yang dapat bergerak di dalam larutan.",
       slides: [
@@ -3963,8 +3956,11 @@ function renderWorkspace() {
           <div style="font-size:2.4rem;background:var(--badge-bg);padding:12px 18px;border-radius:18px">🧪</div>
           <div style="flex:1;min-width:220px"><span class="tag-seal">PENGANTAR MISI LAB</span><h1 style="font-size:clamp(1.35rem,3vw,2rem);margin-top:7px">${escapeHtml(ch.title)}</h1><p style="color:var(--text-secondary);margin-top:5px">${escapeHtml(ch.summary)}</p></div>
         </div>
-        <div class="knowledge-grid" style="margin-top:18px">
-          <div class="k-card"><div class="k-card-title">🎯 Tujuan Pembelajaran</div><p style="font-size:.9rem;line-height:1.65">${escapeHtml(ch.targetGoal || ch.takeaway || ch.summary)}</p></div>
+        <div class="knowledge-grid" style="margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <div style="display:grid;gap:12px;align-content:start">
+            <div class="k-card"><div class="k-card-title">🎯 Tujuan Pembelajaran</div><p style="font-size:.9rem;line-height:1.65">${escapeHtml(ch.targetGoal || ch.takeaway || ch.summary)}</p></div>
+            <div class="k-card"><div class="k-card-title">📘 CAPAIAN PEMBELAJARAN (FASE E)</div><p style="font-size:.9rem;line-height:1.65">${escapeHtml(ch.phaseE || '')}</p></div>
+          </div>
           <div class="k-card"><div class="k-card-title">🧭 Misi yang Akan Dijelajahi</div><ul style="padding-left:18px;font-size:.88rem;line-height:1.7;color:var(--text-secondary)">${scope.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></div>
         </div>
         <div style="margin-top:16px;padding:14px;border-radius:14px;background:var(--surface-elevated);border:1px dashed var(--border-subtle)"><strong>🔎 Tantangan awal</strong><p style="margin-top:5px;color:var(--text-secondary);font-size:.9rem">${escapeHtml(ch.caseBrief || 'Bersiaplah menjelajahi laboratorium dan menyelesaikan tantangan kimia.')}</p></div>
@@ -4006,7 +4002,7 @@ function renderWorkspace() {
     const isTarget = briefingView === "target";
     const briefingHeadline = isTarget ? `🎯 Target Misi Segel ${ch.seal}` : "Ada Kasus Seru di Laboratorium!";
     const briefingCopy = isTarget
-      ? renderBriefingTargetIndicators(ch.targetGoal)
+      ? renderBriefingTargetIndicators(ch.targetGoal, ch.id === "x-1" ? ["Menguraikan perkembangan sistem periodik unsur, mulai dari Triade Dobereiner, Hukum Oktaf Newlands, hingga tabel Mendeleev.", "Menjelaskan dasar penyusunan sistem periodik unsur modern berdasarkan kenaikan nomor atom.", "Mengidentifikasi struktur atom dan membandingkan perkembangan model atom Dalton, Thomson, Rutherford, Bohr, dan mekanika kuantum.", "Menentukan jumlah proton, neutron, dan elektron berdasarkan nomor atom serta nomor massa, dan menuliskan konfigurasi elektron.", "Menganalisis kecenderungan sifat periodik unsur, meliputi jari-jari atom, energi ionisasi, afinitas elektron, dan keelektronegatifan.", "Menghitung massa atom relatif (Ar) dan massa molekul relatif (Mr) berdasarkan data yang tersedia."] : null)
       : `<p>${escapeHtml(ch.caseBrief || "Bersiaplah menjelajahi laboratorium dan memecahkan tantangan kimia!")}</p><div class="briefing-case-hint">🔎 Amati kasusnya, lalu temukan konsep kimia yang dapat menjelaskannya.</div>`;
     const briefingFooter = isTarget
       ? `<div class="briefing-actions"><button class="btn" onclick="showBriefingCase()">← Kembali ke Pengantar</button><button class="glossy-3d-btn" onclick="goToStage(2)">🚀 MULAI EKSPLORASI MATERI →</button></div>`
@@ -4101,9 +4097,13 @@ function renderWorkspace() {
 
         <div class="explore-dialog-nav" aria-label="Navigasi dialog materi">
           <button class="btn" ${exploreCardIdx === 0 ? "disabled" : ""} onclick="stepExploreCard(-1)">← Dialog Sebelumnya</button>
-          <button class="glossy-3d-btn" style="padding:8px 16px; font-size:0.82rem;" onclick="stepExploreCard(1)">
-            ${exploreCardIdx === totalCards - 1 ? "➡ LANJUT KE LAB 3D" : "➡ DIALOG BERIKUTNYA"}
-          </button>
+          ${exploreCardIdx === totalCards - 1 ? `
+            <button class="glossy-3d-btn" ${(!isTeacherMode() && matchedCount < totalPairs) ? "disabled" : ""} style="padding:8px 16px; font-size:0.82rem; ${(!isTeacherMode() && matchedCount < totalPairs) ? "opacity:.42;filter:grayscale(1);cursor:not-allowed;" : ""}" onclick="continueToLab3D()">
+              ${(!isTeacherMode() && matchedCount < totalPairs) ? "🔒 → LANJUT KE LAB 3D" : "➡ LANJUT KE LAB 3D"}
+            </button>
+          ` : `
+            <button class="glossy-3d-btn" style="padding:8px 16px; font-size:0.82rem;" onclick="stepExploreCard(1)">➡ DIALOG BERIKUTNYA</button>
+          `}
         </div>
         <div class="explore-dialog-chapter-label">Bab: ${escapeHtml(ch.title)}</div>
 
@@ -4226,15 +4226,11 @@ function renderWorkspace() {
                   mood: "celebrate",
                   headline: "HEBAT! BENAR!",
                   message: `Keren banget! Jawabanmu tepat (+${prev.pts || 100} poin kecepatan · Streak ${qz.streak}×). Yuk lanjut ke tantangan berikutnya!`,
-                  ctaLabel: nextStepText,
-                  ctaAction: nextStepAction
                 })
               : renderLabCartoonScene({
                   mood: "encourage",
                   headline: "YUK COBA LAGI!",
                   message: `Belum tepat, tidak apa-apa! Jawaban yang benar adalah <strong>${String.fromCharCode(65 + item.ans)}. ${escapeHtml(item.opts[item.ans])}</strong>.`,
-                  ctaLabel: nextStepText,
-                  ctaAction: nextStepAction
                 })}
               <div class="sim-box" style="margin-top:10px; font-size:0.87rem; line-height:1.7; border-left:4px solid ${prev.correct ? 'var(--accent-emerald)' : 'var(--accent-amber)'};">
                 <strong>${prev.correct ? '📘 Mengapa jawaban ini benar?' : '🔎 Pelajari jawaban yang tepat'}</strong><br>${escapeHtml(getQuizFeedback(ch, item, prev.chosen))}
@@ -4514,16 +4510,20 @@ function buildTalkingScientistSvg(variant) {
   `;
 }
 
-function renderBriefingTargetIndicators(targetText) {
+function renderBriefingTargetIndicators(targetText, explicitItems = null) {
   const raw = String(targetText || "").replace(/<[^>]*>/g, "").trim();
-  // Split compound learning objectives into short, readable indicators.
-  let items = raw.split(/;|\.(?=\s|$)|,\s+(?=(?:serta|dan|mengidentifikasi|menjelaskan|menganalisis|menentukan|menerapkan|membedakan|menghitung|merancang|menyimpulkan)\b)/i)
-    .map(x => x.trim())
-    .filter(Boolean);
-  if (items.length < 2) {
-    items = raw.split(/\s+(?:serta|dan)\s+/i).map(x => x.trim()).filter(Boolean);
+  // Gunakan enam kompetensi eksplisit untuk Bab 1; bab lain tetap memakai pemisahan lama.
+  let items = Array.isArray(explicitItems) && explicitItems.length
+    ? explicitItems
+    : raw.split(/;|\.(?=\s|$)|,\s+(?=(?:serta|dan|mengidentifikasi|menjelaskan|menganalisis|menentukan|menerapkan|membedakan|menghitung|merancang|menyimpulkan)\b)/i)
+      .map(x => x.trim())
+      .filter(Boolean);
+  if (!Array.isArray(explicitItems) || !explicitItems.length) {
+    if (items.length < 2) {
+      items = raw.split(/\s+(?:serta|dan)\s+/i).map(x => x.trim()).filter(Boolean);
+    }
+    if (items.length < 2) items = [raw];
   }
-  if (items.length < 2) items = [raw];
   // Keep the briefing concise while preserving the complete learning target.
   return `<div class="briefing-target-intro">Setelah menyelesaikan misi ini, kamu diharapkan mampu:</div>
     <ul class="briefing-target-list">${items.map(item => `<li><span class="target-check">✓</span><span>${escapeHtml(item.replace(/[.]$/, ""))}</span></li>`).join("")}</ul>`;
@@ -4620,6 +4620,19 @@ function getLearningAppsState(ch) {
   return learningAppsStore[ch.id];
 }
 
+function continueToLab3D() {
+  if (!currentChapter) return;
+  const st = getLearningAppsState(currentChapter);
+  const totalPairs = Array.isArray(st.pairs) ? st.pairs.length : 0;
+  const matchedCount = Object.keys(st.matched || {}).length;
+  if (!isTeacherMode() && matchedCount < totalPairs) {
+    sfxError();
+    showToast(`Selesaikan seluruh pasangan konsep (${matchedCount}/${totalPairs}) terlebih dahulu untuk membuka Lab 3D!`);
+    return;
+  }
+  stepExploreCard(1);
+}
+
 function laSelectLeft(idx) {
   if (!currentChapter) return;
   const st = getLearningAppsState(currentChapter);
@@ -4641,11 +4654,20 @@ function laSelectRight(origIdx) {
     st.matched[origIdx] = true;
     st.selectedLeft = null;
     sfxSuccess();
-    if (Object.keys(st.matched).length === st.pairs.length && !st.rewarded) {
-      st.rewarded = true;
-      state.xp += 15;
+    const matchedCount = Object.keys(st.matched || {}).length;
+    const totalPairs = Array.isArray(st.pairs) ? st.pairs.length : 0;
+    if (totalPairs > 0 && matchedCount === totalPairs) {
+      // Sinkronkan penyelesaian Tahap 2 saat pasangan terakhir berhasil dicocokkan.
+      // Status ini membuka Tahap 3 dan membuat tombol LANJUT KE LAB 3D aktif.
+      stageProgress.explored = true;
+      if (!st.rewarded) {
+        st.rewarded = true;
+        state.xp += 15;
+        showToast("🎉 Semua pasangan LearningApps cocok! +15 XP bonus!");
+      } else {
+        showToast("🎉 Semua pasangan konsep cocok! Tahap 3 (Lab 3D) terbuka.");
+      }
       saveState();
-      showToast("🎉 Semua pasangan LearningApps cocok! +15 XP bonus!");
     } else {
       showToast("✓ Pasangan konsep cocok!");
     }
@@ -6016,14 +6038,8 @@ function countCompletedForMap(compMap) {
 }
 
 function verifyTeacherPin() {
-  const pinInput = document.getElementById("teacherPinInput");
   const out = document.getElementById("teacherPanelContent");
-  const pin = pinInput ? pinInput.value.trim() : TEACHER_PIN;
-  if (pin !== TEACHER_PIN) {
-    sfxError();
-    out.innerHTML = `<p style="color:var(--accent-rose); font-weight:700;">PIN salah. Gunakan PIN 2026.</p>`;
-    return;
-  }
+  if (!out || !isTeacherMode()) return;
   syncActiveStudentProfile();
   sfxSuccess();
   const entries = getStudentProfilesOnly();
@@ -6666,11 +6682,10 @@ function openTeacherModal() {
     return;
   }
   sfxClick();
-  renderTeacherDashboard();
-  document.getElementById("infoModal").classList.add("open");
+  showTeacherSection('report');
 }
 function renderTeacherDashboard() {
-  const body = document.getElementById("infoModalBody");
+  const body = document.getElementById("teacherContentArea") || document.getElementById("infoModalBody");
   const entries = getStudentProfilesOnly();
   const rows = entries.length ? entries.map(([key, prof]) => {
     const seals = countCompletedForMap(prof.completed);
@@ -6686,7 +6701,7 @@ function renderTeacherDashboard() {
       </div>
     </div>`;
   }).join("") : `<p style="color:var(--text-secondary);font-size:.86rem;">Belum ada data siswa yang masuk</p>`;
-  body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><span class="tag-seal">MODE GURU AKTIF</span><h2 style="margin-top:6px;">📊 Rapor & Rekap Seluruh Siswa</h2></div><button class="btn" onclick="closeModal('infoModal')">✕ Tutup</button></div>
+  body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><span class="tag-seal">MODE GURU AKTIF</span><h2 style="margin-top:6px;color:#163d52">📊 Rapor & Rekap Seluruh Siswa</h2></div></div>
     <p style="font-size:.84rem;color:var(--text-secondary);margin:8px 0 12px;">Daftar progres lokal berdasarkan akun NIS/NIM. Skor merupakan rata-rata nilai bab yang sudah diselesaikan.</p>
     <div class="sim-box"><strong>Total akun siswa: ${entries.length}</strong>${rows}
     <div style="display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px dashed var(--border-subtle);"><button class="btn" style="border-color:var(--accent-rose);color:var(--accent-rose);" onclick="resetAllStudentData()">🗑 Reset Semua Data Siswa</button></div></div>`;
@@ -7393,6 +7408,20 @@ renderHome = function(){
   }
 }
 
+
+      .teacher-split-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+      .teacher-sidebar{position:sticky;top:92px;display:flex;flex-direction:column;gap:7px;padding:12px;background:#f1f7fa;border:1px solid #d4e3e9;border-radius:17px;box-shadow:0 8px 20px rgba(29,73,91,.06)}
+      .teacher-sidebar-label{padding:5px 9px 8px;font-size:.68rem;font-weight:900;letter-spacing:.13em;color:#668395}
+      .teacher-sidebar-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 11px;border:1px solid transparent;border-radius:11px;background:transparent;color:#36566a;text-align:left;font:700 .82rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+      .teacher-sidebar-item>span:first-child{width:25px;height:25px;display:grid;place-items:center;flex:0 0 25px;border-radius:8px;background:#fff;font-size:1rem}
+      .teacher-sidebar-item:hover{background:#e4f1f6;border-color:#c5dce6}
+      .teacher-sidebar-item.active{background:linear-gradient(120deg,#dff5fb,#e8eaff);border-color:#9bcbdc;color:#164e63;box-shadow:0 4px 10px rgba(29,105,135,.09)}
+      .teacher-sidebar-item.active>span:first-child{background:#fff;box-shadow:0 2px 6px rgba(20,70,90,.1)}
+      .teacher-content-area{min-width:0;min-height:420px;padding:20px;background:#fff;border:1px solid #d6e4ea;border-radius:18px;box-shadow:0 10px 24px rgba(35,65,100,.07);color:#183449;overflow:hidden}
+      .teacher-content-area .tag-seal{color:#087eae}
+      .teacher-content-area .sim-box{color:#183449}
+      .teacher-content-area .teacher-admin-selects select{min-width:150px}
+      @media(max-width:760px){.teacher-split-layout{grid-template-columns:1fr;gap:10px}.teacher-sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.teacher-sidebar-label{grid-column:1/-1;padding:3px 5px}.teacher-sidebar-item{min-height:40px;padding:7px;font-size:.72rem;gap:7px}.teacher-sidebar-item>span:first-child{width:22px;height:22px;flex-basis:22px}.teacher-content-area{padding:13px;min-height:320px}}
 </style>
     <main class="teacher-dashboard">
       <header class="teacher-head">
@@ -7400,32 +7429,38 @@ renderHome = function(){
         <h1>Panel Kendali Guru — Selamat Datang, ${name}</h1>
         <p>NIP: <strong>${nip}</strong> &nbsp;·&nbsp; Mode Guru aktif · Akses seluruh jenjang dan bab</p>
       </header>
-      <section class="teacher-menu-grid" aria-label="Menu kerja guru">
-        <article class="teacher-menu-card">
-          <div class="teacher-menu-copy"><div class="teacher-menu-icon">📊</div><h2>Rapor &amp; Progres Siswa</h2><p>Pantau nilai kuis, XP, segel, dan rekap seluruh siswa. Tersedia reset progres per siswa maupun seluruh data serta unduhan CSV.</p><button class="btn btn-primary" onclick="openTeacherModal()">Buka Rapor Siswa →</button></div>
-          <div class="teacher-menu-art" role="img" aria-label="Ilustrasi grafik perkembangan nilai siswa"><svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rapBg" x2="1" y2="1"><stop stop-color="#bfdbfe"/><stop offset="1" stop-color="#eff6ff"/></linearGradient><linearGradient id="rapBar" x2="0" y2="1"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient><linearGradient id="rapLine" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><rect width="240" height="210" rx="20" fill="url(#rapBg)"/><circle cx="194" cy="35" r="25" fill="#fff" opacity=".55"/><rect x="27" y="25" width="186" height="158" rx="15" fill="#fff" opacity=".9"/><rect x="42" y="41" width="72" height="8" rx="4" fill="#93c5fd"/><rect x="42" y="57" width="43" height="5" rx="2.5" fill="#dbeafe"/><path d="M45 145H194M45 119H194M45 93H194" stroke="#dbeafe" stroke-width="2" stroke-dasharray="4 5"/><rect x="58" y="119" width="18" height="26" rx="5" fill="#93c5fd"/><rect x="88" y="101" width="18" height="44" rx="5" fill="#60a5fa"/><rect x="118" y="86" width="18" height="59" rx="5" fill="#3b82f6"/><rect x="148" y="68" width="18" height="77" rx="5" fill="url(#rapBar)"/><path d="M55 108L97 91L127 75L157 54L187 62" fill="none" stroke="url(#rapLine)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff" stroke="#2563eb" stroke-width="3"><circle cx="55" cy="108" r="4"/><circle cx="97" cy="91" r="4"/><circle cx="127" cy="75" r="4"/><circle cx="157" cy="54" r="4"/><circle cx="187" cy="62" r="4"/></g><path d="M174 34l5 5 10-12" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="164" y="150" width="34" height="18" rx="9" fill="#dbeafe"/><text x="181" y="163" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">+24%</text></svg></div>
-        </article>
-        <article class="teacher-menu-card">
-          <div class="teacher-menu-copy"><div class="teacher-menu-icon">📚</div><h2>Kelola Materi Pembelajaran</h2><p>Pilih jenjang dan bab untuk meninjau poin materi, menambahkan materi baru, mengedit isi, atau menghapus poin.</p><button class="btn btn-primary" onclick="openTeacherContentManager('materials')">Kelola Materi →</button></div>
-          <div class="teacher-menu-art" role="img" aria-label="Ilustrasi buku modul dan perpustakaan sains digital"><svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bookBg" x2="1" y2="1"><stop stop-color="#bbf7d0"/><stop offset="1" stop-color="#ecfdf5"/></linearGradient><linearGradient id="bookCover" x2="1" y2="1"><stop stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="240" height="210" rx="20" fill="url(#bookBg)"/><circle cx="45" cy="43" r="18" fill="#fff" opacity=".5"/><path d="M34 64h172v105H34z" fill="#a7f3d0" opacity=".45"/><path d="M48 72q36-15 70 4v83q-34-19-70-4z" fill="#fff" stroke="#6ee7b7" stroke-width="2"/><path d="M118 76q36-19 74-4v83q-38-15-74 4z" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="2"/><path d="M118 76v83" stroke="#34d399" stroke-width="3"/><path d="M58 91q24-8 46 2M58 104q24-8 46 2M58 117q24-8 46 2M130 91q24-9 48-3M130 105q24-9 48-3M130 119q24-9 48-3" stroke="#86c9aa" stroke-width="3" stroke-linecap="round"/><path d="M75 55l13-18 13 18v10H75z" fill="#059669"/><path d="M88 37v-9" stroke="#059669" stroke-width="3" stroke-linecap="round"/><circle cx="88" cy="25" r="5" fill="#fbbf24"/><path d="M169 44l7-12 7 12v8h-14z" fill="#34d399"/><path d="M176 32v-8" stroke="#059669" stroke-width="2"/><circle cx="176" cy="20" r="4" fill="#fbbf24"/><rect x="48" y="163" width="143" height="12" rx="6" fill="#059669" opacity=".16"/><path d="M190 70l5 5 10-13" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        </article>
-        <article class="teacher-menu-card">
-          <div class="teacher-menu-copy"><div class="teacher-menu-icon">📝</div><h2>Kelola Bank Soal Kuis</h2><p>Periksa pertanyaan dan kunci jawaban, tambah soal beserta opsi dan pembahasan, atau hapus soal yang tidak digunakan.</p><button class="btn btn-primary" onclick="openTeacherContentManager('quiz')">Kelola Bank Soal →</button></div>
-          <div class="teacher-menu-art" role="img" aria-label="Ilustrasi lembar evaluasi kuis dan daftar periksa"><svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="quizBg" x2="1" y2="1"><stop stop-color="#ddd6fe"/><stop offset="1" stop-color="#f5f3ff"/></linearGradient><linearGradient id="quizPaper" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f5f3ff"/></linearGradient></defs><rect width="240" height="210" rx="20" fill="url(#quizBg)"/><circle cx="193" cy="37" r="24" fill="#fff" opacity=".55"/><rect x="55" y="24" width="132" height="163" rx="13" fill="url(#quizPaper)" stroke="#c4b5fd" stroke-width="2"/><rect x="86" y="38" width="70" height="9" rx="4.5" fill="#8b5cf6"/><rect x="99" y="53" width="44" height="5" rx="2.5" fill="#ddd6fe"/><g stroke="#a78bfa" stroke-width="2" fill="none"><rect x="72" y="76" width="13" height="13" rx="3"/><rect x="72" y="104" width="13" height="13" rx="3"/><rect x="72" y="132" width="13" height="13" rx="3"/><rect x="72" y="160" width="13" height="13" rx="3"/></g><g stroke="#7c3aed" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M74 81l4 4 7-9"/><path d="M74 109l4 4 7-9"/><path d="M74 137l4 4 7-9"/></g><g fill="#c4b5fd"><rect x="96" y="78" width="70" height="5" rx="2.5"/><rect x="96" y="89" width="51" height="4" rx="2"/><rect x="96" y="106" width="70" height="5" rx="2.5"/><rect x="96" y="117" width="55" height="4" rx="2"/><rect x="96" y="134" width="70" height="5" rx="2.5"/><rect x="96" y="145" width="48" height="4" rx="2"/><rect x="96" y="162" width="70" height="5" rx="2.5"/></g><circle cx="182" cy="153" r="27" fill="#8b5cf6"/><path d="M170 153l8 8 16-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 56l5 5 9-12M202 83l4 4 7-10" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg></div>
-        </article>
-        <article class="teacher-menu-card">
-          <div class="teacher-menu-copy"><div class="teacher-menu-icon">🧪</div><h2>Pratinjau Lab &amp; Simulasi Siswa</h2><p>Buka materi, laboratorium, simulasi, dan kuis pada bab mana pun. Guru dapat berpindah tahap dan nomor soal tanpa mengerjakan kuis.</p><button class="btn btn-primary" onclick="openTeacherPreviewPicker()">Buka Pratinjau →</button></div>
-          <div class="teacher-menu-art" role="img" aria-label="Ilustrasi peralatan laboratorium kimia dan tabung reaksi berwarna"><svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="labBg" x2="1" y2="1"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#fffbeb"/></linearGradient><linearGradient id="liquidA" x2="0" y2="1"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient><linearGradient id="liquidB" x2="0" y2="1"><stop stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect width="240" height="210" rx="20" fill="url(#labBg)"/><circle cx="192" cy="35" r="23" fill="#fff" opacity=".55"/><path d="M28 174h184" stroke="#f5d68a" stroke-width="5" stroke-linecap="round"/><path d="M71 43h30v49l24 54q5 12-9 12H55q-14 0-9-12l25-54z" fill="#fff" fill-opacity=".82" stroke="#d97706" stroke-width="3"/><path d="M64 118h45l12 28q4 8-8 8H55q-9 0-5-9z" fill="url(#liquidA)"/><path d="M79 43v49" stroke="#fff" stroke-width="5" opacity=".8"/><path d="M147 32h24v61l18 47q4 11-9 11h-42q-12 0-8-11l17-47z" fill="#fff" fill-opacity=".82" stroke="#b45309" stroke-width="3"/><path d="M141 111h38l10 29q3 7-7 7h-44q-8 0-5-8z" fill="url(#liquidB)"/><path d="M154 32v60" stroke="#fff" stroke-width="4" opacity=".8"/><path d="M78 31h16M151 21h16" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><g fill="#fff" opacity=".9"><circle cx="91" cy="128" r="4"/><circle cx="101" cy="137" r="3"/><circle cx="159" cy="124" r="4"/></g><path d="M40 69l5-8 5 8M196 102l5-8 5 8" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="90" y="166" width="62" height="9" rx="4.5" fill="#fbbf24" opacity=".65"/></svg></div>
-        </article>
+      <section class="teacher-split-layout" aria-label="Panel kerja guru">
+        <nav class="teacher-sidebar" aria-label="Menu guru">
+          <div class="teacher-sidebar-label">MENU GURU</div>
+          <button type="button" class="teacher-sidebar-item active" data-teacher-section="report" onclick="showTeacherSection('report')"><span>📊</span><span>Rapor &amp; Progres</span></button>
+          <button type="button" class="teacher-sidebar-item" data-teacher-section="materials" onclick="showTeacherSection('materials')"><span>📚</span><span>Kelola Materi</span></button>
+          <button type="button" class="teacher-sidebar-item" data-teacher-section="quiz" onclick="showTeacherSection('quiz')"><span>📝</span><span>Bank Soal Kuis</span></button>
+          <button type="button" class="teacher-sidebar-item" data-teacher-section="preview" onclick="showTeacherSection('preview')"><span>🧪</span><span>Pratinjau Lab</span></button>
+        </nav>
+        <section id="teacherContentArea" class="teacher-content-area" aria-live="polite"></section>
       </section>
     </main>`;
   ensureLogoutButton();
+  renderTeacherDashboard();
 };
 
+function showTeacherSection(section){
+  if(!isTeacherMode()) return;
+  document.querySelectorAll('.teacher-sidebar-item').forEach(btn=>{
+    const active=btn.dataset.teacherSection===section;
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-current',active?'page':'false');
+  });
+  if(section==='report') renderTeacherDashboard();
+  else if(section==='materials') openTeacherContentManager('materials');
+  else if(section==='quiz') openTeacherContentManager('quiz');
+  else if(section==='preview') openTeacherPreviewPicker();
+}
+
 function teacherOpenModal(title, html){
-  const body = document.getElementById('infoModalBody');
-  body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><span class="tag-seal">PANEL GURU</span><h2 style="margin-top:7px">${title}</h2></div><button class="btn" onclick="closeModal('infoModal')">✕ Tutup</button></div>${html}`;
-  document.getElementById('infoModal').classList.add('open');
+  const body = document.getElementById('teacherContentArea');
+  if(!body) return;
+  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><span class="tag-seal">PANEL GURU</span><h2 style="font-size:1.15rem;color:#163d52">${title}</h2></div>${html}`;
 }
 function teacherChapterOptions(grade, selected){
   return CURRICULUM[grade].map(ch=>`<option value="${ch.id}" ${ch.id===selected?'selected':''}>${ch.seal} · ${escapeHtml(ch.title)}</option>`).join('');
@@ -8066,6 +8101,1670 @@ function authenticateTeacher(name,nip){
   }
 }
 </style>
+
+
+<style id="student-grade-login-surgical">
+  #loginGate .student-grade-picker{margin:12px 0 14px;padding:10px;border:1px solid #cfe5f0;border-radius:12px;background:#f6fbff}
+  #loginGate .student-grade-picker-label{margin-bottom:7px;color:#31566d;font-size:.78rem;font-weight:800}
+  #loginGate .student-grade-picker-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #loginGate .student-grade-option{min-width:0;padding:8px 5px;border:1px solid #bfd8e6;border-radius:9px;background:#fff;color:#31566d;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
+  #loginGate .student-grade-option.active{border-color:#0891b2;background:#0891b2;color:#fff;box-shadow:0 2px 7px rgba(8,145,178,.18)}
+  @media(max-width:768px){#loginGate .student-grade-picker{margin:9px 0 10px;padding:8px}#loginGate .student-grade-option{padding:7px 4px;font-size:.74rem}}
+</style>
+<style id="student-home-seal-progress-surgical">
+  #appView .home-grade-progress-card{margin:10px 0;padding:14px;border:1px solid rgba(8,145,178,.22);border-radius:16px;background:linear-gradient(135deg,#f0f9ff,#fff);color:#164e63;box-shadow:0 5px 16px rgba(15,52,78,.06)}
+  #appView .home-grade-seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  #appView .home-grade-seal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 4px;border:1px solid #dbe7ef;border-radius:10px;background:#fff}
+  #appView .home-grade-seal span{font-size:1.1rem}
+  #appView .home-grade-seal small{font-size:.68rem;font-weight:800;color:#526b7c}
+  #appView .home-grade-seal.is-done{border-color:#86d7b5;background:#ecfdf5}
+  @media(max-width:768px){#appView .home-grade-progress-card{padding:10px!important;margin:8px 0!important}#appView .home-grade-seals{gap:5px!important}#appView .home-grade-seal{padding:6px 3px!important}#appView .home-grade-seal span{font-size:.95rem!important}#appView .home-grade-seal small{font-size:.62rem!important}}
+</style>
+
+
+<script id="student-grade-flow-surgical">
+let risywaSelectedStudentGrade = "X";
+
+function chooseStudentGrade(grade) {
+  if (!["X","XI","XII"].includes(grade)) return;
+  risywaSelectedStudentGrade = grade;
+  document.querySelectorAll("#studentGradePicker .student-grade-option").forEach(button => {
+    const active = button.dataset.grade === grade;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+function getStudentRegisteredGrade() {
+  return ["X","XI","XII"].includes(state.grade) ? state.grade : "X";
+}
+
+const originalStudentLoginWithGrade = submitStudentLogin;
+submitStudentLogin = function() {
+  const chosenGrade = risywaSelectedStudentGrade || "X";
+  originalStudentLoginWithGrade();
+  if (state.userRole !== "student" || !state.verified || !state.studentNim) return;
+  state.grade = chosenGrade;
+  currentGrade = chosenGrade;
+  const accountKey = risywaAccountKey(state.studentNim);
+  const accounts = readRisywaAccounts();
+  if (accounts[accountKey] && accounts[accountKey].role === "student") {
+    accounts[accountKey].grade = chosenGrade;
+    writeRisywaAccounts(accounts);
+  }
+  state.students = state.students || {};
+  const profile = state.students[accountKey] || {};
+  state.students[accountKey] = {
+    ...profile, role:"student", name:state.studentName, nim:state.studentNim,
+    idCode:state.studentIdCode || state.studentNim, verified:true, grade:chosenGrade,
+    xp:Number(state.xp)||0, completed:{...(state.completed||{})},
+    chapterResults:{...(state.chapterResults||{})}
+  };
+  state.activeStudentKey = accountKey;
+  saveState();
+  renderHome();
+};
+
+/* Beranda siswa menampilkan identitas, progres segel jenjang terdaftar, dan satu tombol misi. */
+const previousStudentAwareRenderHome = renderHome;
+renderHome = function() {
+  if (isTeacherMode()) {
+    previousStudentAwareRenderHome();
+    return;
+  }
+  currentGrade = getStudentRegisteredGrade();
+  state.grade = currentGrade;
+  previousStudentAwareRenderHome();
+
+  const panel = document.querySelector("#appView .home-form-panel");
+  if (panel) {
+    const name = escapeHtml(state.studentName || "Peneliti");
+    const idValue = escapeHtml(state.studentNim || state.studentIdCode || "");
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div><div class="form-label">IDENTITAS LABORATORIUM AKTIF</div>
+        <div style="font-weight:900;font-size:1.05rem;color:#164e63;">${name}</div>
+        <div style="font-size:.82rem;color:#527184;">NIS / NIM: ${idValue} · Kelas ${currentGrade}</div></div>
+        <span class="verify-badge verify-ok">PENELITI TERVERIFIKASI</span>
+      </div>
+      <div style="margin-top:13px"><button class="btn btn-primary" style="padding:12px 20px;font-size:.96rem" onclick="startMissionFlow()">🚀 Jelajahi Misi Kelas ${currentGrade} →</button></div>`;
+  }
+
+  const chapters = CURRICULUM[currentGrade] || [];
+  const icons = ["⚛️","🔗","⚖️","🧪","⚡"];
+  const doneCount = chapters.filter(ch => !!state.completed[ch.id]).length;
+  const progress = document.createElement("section");
+  progress.className = "home-grade-progress-card";
+  progress.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <strong>🏅 Progres Segel · Kelas ${currentGrade}</strong>
+      <span style="font-size:.78rem;color:#64748b">${doneCount}/${chapters.length} segel tuntas</span>
+    </div>
+    <div class="home-grade-seals">${chapters.map((ch,i) => {
+      const done = !!state.completed[ch.id];
+      return `<div class="home-grade-seal ${done ? "is-done" : ""}"><span>${done ? "🏅" : icons[i] || "🔬"}</span><small>${escapeHtml(ch.seal)}</small></div>`;
+    }).join("")}</div>`;
+  const side = document.querySelector("#appView .home-side-stack");
+  const pass = side && side.querySelector(".home-id-card");
+  if (side && pass) {
+    side.querySelector(".home-grade-progress-card")?.remove();
+    pass.insertAdjacentElement("afterend", progress);
+  }
+  const idLine = document.querySelector("#appView .home-id-card .id-card-header")?.parentElement?.querySelector("div[style*='min-width:0'] div[style*='font-size:.77rem']");
+  if (idLine) idLine.textContent = `NIS/NIM: ${state.studentNim || state.studentIdCode} · Kelas ${currentGrade}`;
+  ensureLogoutButton();
+};
+
+/* Siswa tidak dapat mengganti jenjang dari halaman misi atau melalui pemanggilan fungsi lama. */
+const originalStudentSelectGrade = selectGrade;
+selectGrade = function(grade) {
+  if (!isTeacherMode()) {
+    currentGrade = getStudentRegisteredGrade();
+    state.grade = currentGrade;
+    if (grade !== currentGrade) showToast(`Akun ini terdaftar untuk Kelas ${currentGrade}.`);
+    return;
+  }
+  originalStudentSelectGrade(grade);
+};
+
+const originalStudentRenderMissionsHub = renderMissionsHub;
+renderMissionsHub = function() {
+  if (!isTeacherMode()) {
+    currentGrade = getStudentRegisteredGrade();
+    state.grade = currentGrade;
+  }
+  originalStudentRenderMissionsHub();
+  if (!isTeacherMode()) {
+    const label = [...document.querySelectorAll("#appView .tag-seal")]
+      .find(el => (el.textContent || "").includes("HALAMAN MISI"));
+    const header = label && label.parentElement;
+    if (header) header.querySelectorAll(".grade-btn").forEach(button => button.remove());
+  }
+};
+
+const originalStudentOpenChapter = openChapter;
+openChapter = function(chapterId) {
+  if (!isTeacherMode()) {
+    const result = findChapter(chapterId);
+    const enrolledGrade = getStudentRegisteredGrade();
+    if (!result || result.grade !== enrolledGrade) {
+      sfxError();
+      showToast(`Misi ini bukan bagian dari akun Kelas ${enrolledGrade}.`);
+      return;
+    }
+  }
+  originalStudentOpenChapter(chapterId);
+};
+</script>
+
+
+<style id="teacher-report-class-filter-surgical">
+  #infoModalBody .teacher-report-filters {
+    display:flex; flex-wrap:wrap; gap:7px; margin:12px 0;
+  }
+  #infoModalBody .teacher-report-filter {
+    border:1px solid var(--border-subtle); border-radius:999px;
+    padding:7px 12px; background:var(--surface-elevated);
+    color:var(--text-primary); font:inherit; font-size:.8rem;
+    font-weight:800; cursor:pointer;
+  }
+  #infoModalBody .teacher-report-filter.active {
+    background:var(--pill-active-bg); color:var(--pill-active-text);
+    border-color:transparent;
+  }
+  #infoModalBody .teacher-report-table-wrap { width:100%; overflow-x:auto; }
+  #infoModalBody .teacher-report-table {
+    width:100%; min-width:680px; border-collapse:collapse;
+    font-size:.82rem; text-align:left;
+  }
+  #infoModalBody .teacher-report-table th,
+  #infoModalBody .teacher-report-table td {
+    padding:9px 8px; border-bottom:1px solid var(--border-subtle); vertical-align:middle;
+  }
+  #infoModalBody .teacher-report-table th {
+    color:var(--text-secondary); font-size:.74rem; white-space:nowrap;
+  }
+  #infoModalBody .teacher-report-class-badge {
+    display:inline-flex; padding:3px 8px; border-radius:999px;
+    background:var(--badge-bg); color:var(--accent-cyan); font-weight:900;
+    white-space:nowrap;
+  }
+  @media(max-width:768px) {
+    #infoModalBody .teacher-report-filters { gap:5px; }
+    #infoModalBody .teacher-report-filter { padding:6px 9px; font-size:.74rem; }
+  }
+</style>
+
+<script id="teacher-report-class-filter-surgical">
+/* Persist each student's grade on the profile and on each chapter-result record. */
+const teacherReportOriginalSaveState = saveState;
+saveState = function() {
+  if (!isTeacherMode() && state && state.verified && state.studentNim) {
+    const grade = ["X","XI","XII"].includes(state.grade) ? state.grade : "X";
+    state.grade = grade;
+    if (!state.chapterResults || typeof state.chapterResults !== "object") state.chapterResults = {};
+    Object.entries(state.chapterResults).forEach(([chapterId, result]) => {
+      if (!result || typeof result !== "object") return;
+      const found = findChapter(chapterId);
+      const chapterGrade = found && ["X","XI","XII"].includes(found.grade) ? found.grade : grade;
+      result.grade = ["X","XI","XII"].includes(result.grade) ? result.grade : chapterGrade;
+    });
+  }
+  teacherReportOriginalSaveState();
+};
+
+let teacherReportGradeFilter = "ALL";
+
+function getTeacherReportStudentGrade(profile) {
+  const valid = ["X","XI","XII"];
+  if (profile && valid.includes(profile.grade)) return profile.grade;
+
+  const accounts = readRisywaAccounts();
+  const nim = String(profile && profile.nim || "").trim();
+  const account = accounts[risywaAccountKey(nim)];
+  if (account && valid.includes(account.grade)) return account.grade;
+
+  const grades = new Set();
+  Object.entries(profile && profile.chapterResults || {}).forEach(([chapterId, result]) => {
+    if (result && valid.includes(result.grade)) grades.add(result.grade);
+    else {
+      const found = findChapter(chapterId);
+      if (found && valid.includes(found.grade)) grades.add(found.grade);
+    }
+  });
+  return grades.size === 1 ? [...grades][0] : (grades.size > 1 ? "Campuran" : "Belum diatur");
+}
+
+function getTeacherReportGradeScore(profile, grade) {
+  const validResults = Object.entries(profile && profile.chapterResults || {})
+    .filter(([chapterId, result]) => {
+      if (!result || typeof result !== "object") return false;
+      let resultGrade = result.grade;
+      if (!["X","XI","XII"].includes(resultGrade)) {
+        const found = findChapter(chapterId);
+        resultGrade = found && found.grade;
+      }
+      return resultGrade === grade;
+    })
+    .map(([, result]) => Number(result.nilai ?? result.score))
+    .filter(value => Number.isFinite(value));
+  return validResults.length
+    ? Math.round(validResults.reduce((sum, value) => sum + value, 0) / validResults.length)
+    : 0;
+}
+
+function getTeacherReportGradeSeals(profile, grade) {
+  const chapters = CURRICULUM[grade] || [];
+  return chapters.filter(chapter => !!(profile && profile.completed && profile.completed[chapter.id])).length;
+}
+
+function getTeacherReportGradeXp(profile, grade) {
+  const results = Object.entries(profile && profile.chapterResults || {});
+  return results.reduce((total, [chapterId, result]) => {
+    if (!result || typeof result !== "object") return total;
+    let resultGrade = result.grade;
+    if (!["X","XI","XII"].includes(resultGrade)) {
+      const found = findChapter(chapterId);
+      resultGrade = found && found.grade;
+    }
+    return resultGrade === grade ? total + (Number(result.xpEarned) || 0) : total;
+  }, 0);
+}
+
+function setTeacherReportGradeFilter(grade) {
+  teacherReportGradeFilter = ["ALL","X","XI","XII"].includes(grade) ? grade : "ALL";
+  renderTeacherDashboard();
+}
+
+function getTeacherReportFilteredEntries() {
+  return getStudentProfilesOnly().filter(([, profile]) => {
+    const grade = getTeacherReportStudentGrade(profile);
+    return teacherReportGradeFilter === "ALL" || grade === teacherReportGradeFilter;
+  });
+}
+
+/* Replace only the teacher report body; existing teacher actions and reset functions remain in place. */
+renderTeacherDashboard = function() {
+  const body = document.getElementById("infoModalBody");
+  if (!body) return;
+  const allEntries = getStudentProfilesOnly();
+  const entries = getTeacherReportFilteredEntries();
+  const filters = [
+    ["ALL","Semua Kelas"],
+    ["X","Kelas X"],
+    ["XI","Kelas XI"],
+    ["XII","Kelas XII"]
+  ];
+  const filterHtml = filters.map(([value,label]) =>
+    `<button type="button" class="teacher-report-filter ${teacherReportGradeFilter === value ? "active" : ""}" aria-pressed="${teacherReportGradeFilter === value}" onclick="setTeacherReportGradeFilter('${value}')">${label}</button>`
+  ).join("");
+
+  const rows = entries.map(([key, profile]) => {
+    const grade = getTeacherReportStudentGrade(profile);
+    const seals = ["X","XI","XII"].includes(grade) ? getTeacherReportGradeSeals(profile, grade) : countCompletedForMap(profile.completed);
+    const totalSeals = ["X","XI","XII"].includes(grade) ? (CURRICULUM[grade] || []).length : 14;
+    const score = ["X","XI","XII"].includes(grade) ? getTeacherReportGradeScore(profile, grade) : getStudentAverageScore(profile);
+    return `<tr>
+      <td><strong>${escapeHtml(profile.name || "Tanpa Nama")}</strong><div class="font-mono" style="font-size:.72rem;color:var(--text-secondary)">${escapeHtml(profile.nim || profile.idCode || key)}</div></td>
+      <td><span class="teacher-report-class-badge">${escapeHtml(grade)}</span></td>
+      <td>${["X","XI","XII"].includes(grade) ? getTeacherReportGradeXp(profile, grade) : (Number(profile.xp) || 0)} XP</td>
+      <td>${seals}/${totalSeals}</td>
+      <td>${score}/100</td>
+      <td><button class="btn" style="font-size:.74rem;padding:6px 8px;border-color:var(--accent-rose);color:var(--accent-rose)" onclick="resetStudentProgress('${escapeHtml(key)}')">↻ Reset</button></td>
+    </tr>`;
+  }).join("");
+
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><span class="tag-seal">MODE GURU AKTIF</span><h2 style="margin-top:6px">📊 Rapor & Progres Siswa</h2></div>
+      <button class="btn" onclick="closeModal('infoModal')">✕ Tutup</button>
+    </div>
+    <p style="font-size:.84rem;color:var(--text-secondary);margin:8px 0 10px">Data rapor dikelompokkan menurut jenjang kelas akun siswa. Nilai dan segel dihitung khusus untuk kelas yang dipilih.</p>
+    <div class="teacher-report-filters" role="group" aria-label="Filter kelas rapor">${filterHtml}</div>
+    <div class="sim-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <strong>Menampilkan ${entries.length} dari ${allEntries.length} akun siswa</strong>
+        <button class="btn btn-primary" onclick="exportTeacherProgressCSV()">⬇ Unduh CSV</button>
+      </div>
+      ${entries.length ? `<div class="teacher-report-table-wrap"><table class="teacher-report-table">
+        <thead><tr><th>Nama / NIS-NIM</th><th>Kelas</th><th>XP</th><th>Segel</th><th>Nilai Rata-rata</th><th>Aksi</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>` : `<p style="color:var(--text-secondary);font-size:.86rem;padding:10px 0">Belum ada data siswa untuk filter kelas ini.</p>`}
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px dashed var(--border-subtle)">
+        <button class="btn" style="border-color:var(--accent-rose);color:var(--accent-rose)" onclick="resetAllStudentData()">🗑 Reset Semua Data Siswa</button>
+      </div>
+    </div>`;
+};
+
+exportTeacherProgressCSV = function() {
+  if (!isTeacherMode()) return;
+  const rows = [["Nama","NIS/NIM","Kelas","XP","Segel","Total Segel Kelas","Skor Rata-rata"]];
+  getTeacherReportFilteredEntries().forEach(([key, profile]) => {
+    const grade = getTeacherReportStudentGrade(profile);
+    const seals = ["X","XI","XII"].includes(grade) ? getTeacherReportGradeSeals(profile, grade) : countCompletedForMap(profile.completed);
+    const total = ["X","XI","XII"].includes(grade) ? (CURRICULUM[grade] || []).length : 14;
+    const score = ["X","XI","XII"].includes(grade) ? getTeacherReportGradeScore(profile, grade) : getStudentAverageScore(profile);
+    rows.push([profile.name || "",profile.nim || key,grade,(["X","XI","XII"].includes(grade) ? getTeacherReportGradeXp(profile, grade) : (Number(profile.xp)||0)),seals,total,score]);
+  });
+  const csv = "\uFEFF" + rows.map(row => row.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(",")).join("\r\n");
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `RisywaChem_Rapor_${teacherReportGradeFilter === "ALL" ? "Semua_Kelas" : "Kelas_" + teacherReportGradeFilter}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+</script>
+
+<script>
+/* RisywaChem Quest — Mode Training (independent cross-grade practice) */
+(function(){
+  const trainingStyle = `
+  <style id="training-mode-styles">
+    .training-entry-card{margin:18px 0 22px;padding:clamp(17px,3vw,25px);border-radius:22px;border:1px solid rgba(56,189,248,.28);background:linear-gradient(120deg,rgba(8,35,67,.97),rgba(20,43,83,.96));box-shadow:0 14px 35px rgba(2,12,35,.18);color:#f3f9ff;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .training-entry-card h3{margin:0 0 7px;font-size:clamp(1.02rem,2vw,1.22rem);color:#fff}.training-entry-card p{margin:0;color:#c6d9ec;font-size:.88rem;line-height:1.55}.training-entry-card button{border:0;border-radius:13px;padding:12px 17px;background:linear-gradient(120deg,#38bdf8,#6366f1);color:#07182e;font-weight:950;cursor:pointer;box-shadow:0 7px 18px #020c2344}
+    .training-page{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,28px)}.training-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.training-back{border:1px solid #94a3b8;background:transparent;color:inherit;border-radius:12px;padding:9px 13px;font-weight:800;cursor:pointer}.training-title{margin:8px 0;font-size:clamp(1.6rem,4vw,2.25rem)}.training-subtitle{color:var(--muted,#94a3b8);line-height:1.6}.training-grade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:22px}.training-grade-card{border:1px solid rgba(56,189,248,.25);border-radius:19px;padding:20px;background:linear-gradient(145deg,rgba(16,43,75,.96),rgba(30,41,80,.94));color:#f8fafc;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.training-grade-card h3{margin:0;font-size:1.3rem}.training-grade-card p{margin:0;color:#cbd5e1;line-height:1.5}.training-grade-card button,.training-primary{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(120deg,#34d399,#38bdf8);color:#062238;font-weight:950;cursor:pointer;align-self:flex-start}.training-summary{display:grid;gap:14px;margin-top:20px}.training-chapter-summary{padding:17px 19px;border:1px solid rgba(148,163,184,.22);border-radius:16px;background:rgba(100,116,139,.08)}.training-chapter-summary h3{margin:0 0 10px;font-size:1.05rem}.training-intisari-body{margin:0;line-height:1.7;color:var(--text,#dcecf7)}.training-takeaway{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,.1);color:var(--text,#dcecf7);line-height:1.55}.training-quiz{margin-top:26px}.training-question{padding:17px;margin:13px 0;border:1px solid rgba(148,163,184,.24);border-radius:16px;background:rgba(100,116,139,.08)}.training-question h4{margin:0 0 13px;line-height:1.55}.training-options{display:grid;gap:8px}.training-option{width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid rgba(148,163,184,.32);background:rgba(100,116,139,.08);color:inherit;cursor:pointer}.training-option:disabled{cursor:default;opacity:.9}.training-option.is-correct{border-color:#10b981;background:rgba(16,185,129,.14)}.training-option.is-wrong{border-color:#f87171;background:rgba(248,113,113,.12)}.training-feedback{margin-top:10px;padding:11px 12px;border-radius:10px;line-height:1.55;background:rgba(59,130,246,.1)}.training-result{margin-top:18px;padding:20px;border-radius:17px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3)}
+    @media(max-width:620px){.training-grade-grid{grid-template-columns:1fr}.training-entry-card{align-items:flex-start}.training-entry-card button{width:100%}}
+    /* RisywaChem Quest palette: scoped exclusively to the Training screen */
+    .training-page{background:linear-gradient(135deg,#EFF6FF 0%,#F5F3FF 50%,#FDF2F8 100%);border:1px solid #C7D2FE;border-radius:24px;box-shadow:0 16px 38px rgba(49,46,129,.10);color:#1E293B}
+    .training-page .training-title{color:#312E81!important;font-weight:950;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+    .training-page .training-head .home-eyebrow{color:#4338CA;font-weight:900}
+    .training-page .training-subtitle{color:#334155!important}
+    .training-page .training-subtitle strong{color:#1E1B4B}
+    .training-page .training-back{background:#fff;color:#312E81;border:1px solid #A5B4FC;box-shadow:0 3px 10px rgba(49,46,129,.08)}
+    .training-page .training-grade-card{background:linear-gradient(135deg,#DBEAFE 0%,#EDE9FE 58%,#FCE7F3 100%);border:1px solid #A5B4FC;border-left:6px solid #4F46E5;color:#1E1B4B;box-shadow:0 8px 20px rgba(49,46,129,.10)}
+    .training-page .training-grade-card h3{color:#312E81}
+    .training-page .training-grade-card p{color:#1E293B}
+    .training-page .training-grade-card button,.training-page .training-primary{background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:1px solid #4338CA;box-shadow:0 5px 14px rgba(79,70,229,.24)}
+    .training-page .training-summary{gap:15px}
+    .training-page .training-chapter-summary{border:1px solid #BFDBFE;border-left:7px solid #2563EB;background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%);box-shadow:0 5px 15px rgba(30,58,138,.07)}
+    .training-page .training-chapter-summary h3{color:#1E3A8A;font-weight:900}
+    .training-page .training-intisari-body{color:#1E293B!important}
+    .training-page .training-takeaway{background:#BFDBFE;color:#1E3A8A;border:1px solid #93C5FD}
+    .training-page .training-chapter-summary:nth-child(5n + 2){border-color:#F9A8D4;border-left-color:#DB2777;background:linear-gradient(135deg,#FCE7F3 0%,#FDF2F8 100%)}
+    .training-page .training-chapter-summary:nth-child(5n + 2) h3{color:#831843}
+    .training-page .training-chapter-summary:nth-child(5n + 2) .training-takeaway{background:#FBCFE8;color:#831843;border-color:#F9A8D4}
+    .training-page .training-chapter-summary:nth-child(5n + 3){border-color:#C4B5FD;border-left-color:#7C3AED;background:linear-gradient(135deg,#EDE9FE 0%,#F5F3FF 100%)}
+    .training-page .training-chapter-summary:nth-child(5n + 3) h3{color:#4C1D95}
+    .training-page .training-chapter-summary:nth-child(5n + 3) .training-takeaway{background:#DDD6FE;color:#4C1D95;border-color:#C4B5FD}
+    .training-page .training-chapter-summary:nth-child(5n + 4){border-color:#FCD34D;border-left-color:#D97706;background:linear-gradient(135deg,#FEF3C7 0%,#FFFBEB 100%)}
+    .training-page .training-chapter-summary:nth-child(5n + 4) h3{color:#78350F}
+    .training-page .training-chapter-summary:nth-child(5n + 4) .training-takeaway{background:#FDE68A;color:#78350F;border-color:#FCD34D}
+    .training-page .training-chapter-summary:nth-child(5n + 5){border-color:#C4B5FD;border-left-color:#7C3AED;background:linear-gradient(135deg,#EDE9FE 0%,#FCE7F3 100%)}
+    .training-page .training-chapter-summary:nth-child(5n + 5) h3{color:#4C1D95}
+    .training-page .training-chapter-summary:nth-child(5n + 5) .training-takeaway{background:#E9D5FF;color:#581C87;border-color:#C4B5FD}
+    .training-page .training-quiz h2{color:#312E81;font-weight:950}
+    .training-page .training-question{background:linear-gradient(135deg,#EFF6FF,#F5F3FF);border:1px solid #C7D2FE;color:#1E293B}
+    .training-page .training-question h4{color:#1E1B4B}
+    .training-page .training-option{background:#fff;color:#1E293B;border:1px solid #A5B4FC;font-weight:750}
+    .training-page .training-option:hover:not(:disabled){background:#EDE9FE;border-color:#7C3AED}
+    .training-page .training-option.is-correct{background:#DCFCE7;color:#14532D;border:2px solid #16A34A}
+    .training-page .training-option.is-wrong{background:#FEE2E2;color:#7F1D1D;border:2px solid #DC2626}
+    .training-page .training-feedback{background:#DBEAFE;border:1px solid #93C5FD;color:#1E3A8A}
+    .training-page .training-result{background:linear-gradient(135deg,#FEF3C7,#FCE7F3);border:1px solid #F59E0B;color:#422006}
+    .training-page .training-result h3{color:#78350F}
+    /* Keep the same high-contrast Training palette when the app is in dark mode. */
+    [data-theme="dark"] .training-page,[data-bs-theme="dark"] .training-page,.dark .training-page{color:#1E293B!important;background:linear-gradient(135deg,#EFF6FF 0%,#F5F3FF 50%,#FDF2F8 100%)!important}
+    [data-theme="dark"] .training-page .training-subtitle,[data-bs-theme="dark"] .training-page .training-subtitle,.dark .training-page .training-subtitle{color:#334155!important}
+    [data-theme="dark"] .training-page .training-intisari-body,[data-bs-theme="dark"] .training-page .training-intisari-body,.dark .training-page .training-intisari-body{color:#1E293B!important}
+    [data-theme="dark"] .training-page .training-option,[data-bs-theme="dark"] .training-page .training-option,.dark .training-page .training-option{color:#1E293B;background:#fff}
+  </style>`;
+  if(!document.getElementById('training-mode-styles')) document.head.insertAdjacentHTML('beforeend',trainingStyle);
+
+  let trainingGrade = '';
+  let trainingQuestions = [];
+  let trainingAnswers = {};
+
+  const gradeOrder = ['X','XI','XII'];
+  function studentGrade(){
+    const raw = (typeof currentGrade !== 'undefined' && currentGrade) || (state && state.grade) || 'X';
+    return gradeOrder.includes(String(raw).toUpperCase()) ? String(raw).toUpperCase() : 'X';
+  }
+  function esc(value){ return typeof escapeHtml === 'function' ? escapeHtml(String(value ?? '')) : String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function trainingHomeEntry(){
+    if(typeof isTeacherMode==='function' && isTeacherMode()) return;
+    if(!state || !state.verified) return;
+    const anchor=document.querySelector('.home-hero-grid');
+    if(!anchor || document.querySelector('.training-entry-card')) return;
+    anchor.insertAdjacentHTML('afterend',`<section class="training-entry-card"><div><h3>🧭 Mode Training (Lintas Jenjang)</h3><p>Kilas balik materi kelas lain dan persiapkan dirimu menghadapi jenjang berikutnya. Progres misi utama tetap aman.</p></div><button type="button" onclick="openTrainingMode()">Mode Training (Kilas Balik &amp; Persiapan Lintas Kelas) →</button></section>`);
+  }
+  const originalRenderHomeForTraining = renderHome;
+  renderHome = function(){ originalRenderHomeForTraining(); trainingHomeEntry(); };
+
+  window.openTrainingMode = function(){
+    if(typeof isTeacherMode==='function' && isTeacherMode()) return;
+    renderTrainingClassPicker();
+  };
+  function renderTrainingClassPicker(){
+    activeScreen='training';
+    const own=studentGrade();
+    const choices=gradeOrder.filter(g=>g!==own);
+    const view=document.getElementById('appView');
+    view.innerHTML=`<main class="training-page"><div class="training-head"><div><div class="home-eyebrow">🧭 LATIHAN MANDIRI · LINTAS JENJANG</div><h1 class="training-title">Mode Training</h1><p class="training-subtitle">Kelas akunmu: <strong>${own}</strong>. Pilih salah satu dari dua kelas lain untuk membaca kilas balik terpadu dan mengerjakan 5 soal campuran.</p></div><button class="training-back" onclick="renderHome()">← Kembali ke Beranda</button></div><div class="training-grade-grid">${choices.map(g=>{const retro=gradeOrder.indexOf(g)<gradeOrder.indexOf(own);return `<article class="training-grade-card"><div><div style="font-size:1.7rem;margin-bottom:8px">${retro?'📖':'🚀'}</div><h3>Kelas ${g}</h3><p>${retro?'Kilas Balik Materi':'Persiapan Materi'} · Ringkasan seluruh bab + 5 soal campuran</p></div><button onclick="startTrainingGrade('${g}')">Mulai Training Kelas ${g} →</button></article>`}).join('')}</div><p class="training-subtitle" style="margin-top:20px;font-size:.84rem">Catatan: latihan ini bersifat mandiri. Jawaban dan skor tidak mengubah segel, XP, nilai bab, maupun Rapor Guru.</p></main>`;
+  }
+  window.startTrainingGrade=function(grade){
+    if(!gradeOrder.includes(grade) || grade===studentGrade()) return;
+    const chapters=(CURRICULUM && CURRICULUM[grade]) || [];
+    if(!chapters.length) return;
+    trainingGrade=grade; trainingAnswers={};
+    // Ambil satu soal dari tiap bab, sehingga lima bab terwakili secara merata.
+    trainingQuestions=chapters.slice(0,5).map((chapter,index)=>{
+      const bank=Array.isArray(chapter.quiz)?chapter.quiz:[];
+      if(!bank.length) return null;
+      const q=bank[index % bank.length];
+      return {chapter:chapter.title,q:q.q,opts:[...(q.opts||[])],ans:Number(q.ans),explanation:q.explanation||`Kunci konsep: ${(trainingIntisari[grade]||[])[index]?.key || chapter.takeaway || chapter.summary || 'pahami konsep inti bab ini.'}`};
+    }).filter(Boolean);
+    if(trainingQuestions.length===4 && grade==='XII'){
+      const first=chapters[0], bank=Array.isArray(first.quiz)?first.quiz:[];
+      if(bank.length>1){const q=bank[1];trainingQuestions.push({chapter:first.title,q:q.q,opts:[...(q.opts||[])],ans:Number(q.ans),explanation:`Kunci konsep: ${trainingIntisari[grade][0].body} ${trainingIntisari[grade][0].key}`});}
+    }
+    renderTrainingContent();
+  };
+  const trainingIntisari = {
+    X: [
+      { body: 'Nomor atom (Z) menyatakan jumlah proton, sedangkan nomor massa (A) merupakan jumlah proton dan neutron; pada atom netral jumlah elektron sama dengan proton. Konfigurasi elektron pada kulit atau subkulit membantu menentukan golongan, periode, dan kecenderungan sifat periodik unsur.', key: 'Z = jumlah proton; A = proton + neutron; atom netral: e⁻ = p⁺.' },
+      { body: 'Ikatan ion terbentuk melalui serah-terima elektron, umumnya dari logam ke nonlogam, sehingga terbentuk kation dan anion yang saling tarik-menarik. Ikatan kovalen terbentuk ketika atom-atom (umumnya nonlogam) memakai pasangan elektron bersama; perbedaan keelektronegatifan dapat membuat ikatan bersifat polar.', key: 'Ion: serah-terima elektron; kovalen: pemakaian bersama pasangan elektron.' },
+      { body: 'Senyawa biner dinamai berdasarkan unsur penyusunnya, sedangkan senyawa poliatomik mempertahankan nama ion seperti sulfat, nitrat, dan karbonat; muatan ion harus seimbang saat menulis rumus. Persamaan reaksi setara memiliki jumlah atom tiap unsur yang sama di kedua ruas dan penyetaraan dilakukan dengan mengubah koefisien, bukan indeks rumus.', key: 'Jumlah atom kiri = kanan; contoh: 2H₂ + O₂ → 2H₂O.' },
+      { body: 'Hukum Lavoisier menyatakan massa total sebelum dan sesudah reaksi tetap, sedangkan Hukum Proust menyatakan perbandingan massa unsur dalam senyawa tertentu selalu tetap. Konsep mol menghubungkan jumlah zat dengan massa, jumlah partikel, dan volume gas.', key: 'n = massa / Mᵣ.' },
+      { body: 'Larutan elektrolit menghantarkan listrik karena mengandung ion-ion bebas yang dapat bergerak. Elektrolit kuat terionisasi hampir sempurna, elektrolit lemah terionisasi sebagian, sedangkan nonelektrolit tidak menghasilkan ion dalam larutan.', key: 'Daya hantar listrik larutan bergantung pada keberadaan dan jumlah ion bebas.' }
+    ],
+    XI: [
+      { body: 'Model atom berkembang dari Dalton hingga model mekanika kuantum yang menjelaskan elektron sebagai kebolehjadian dalam orbital. Konfigurasi elektron mengikuti aturan Aufbau, Larangan Pauli, dan kaidah Hund; bilangan kuantum menjelaskan keadaan elektron, sementara nilai n terbesar menunjukkan periode.', key: 'Subkulit: s (l=0), p (l=1), d (l=2), f (l=3); periode = n terbesar.' },
+      { body: 'Jenis ikatan, bentuk molekul, dan gaya antarmolekul bersama-sama menentukan sifat zat. Teori VSEPR memprediksi bentuk berdasarkan tolakan domain elektron; kepolaran molekul ditentukan oleh resultan momen dipol, sedangkan gaya London, dipol-dipol, dan ikatan hidrogen memengaruhi sifat fisiknya.', key: 'Hibridisasi umum: sp = linear; sp² = trigonal planar; sp³ = tetrahedral. Ikatan hidrogen melibatkan H yang terikat pada F, O, atau N.' },
+      { body: 'Stoikiometri mempelajari hubungan kuantitatif pereaksi dan produk berdasarkan persamaan reaksi setara; koefisien reaksi menunjukkan perbandingan mol. Konsep mol digunakan untuk menghitung massa dan partikel, menentukan pereaksi pembatas, serta membandingkan hasil aktual dengan hasil teoritis.', key: 'n = m/Mᵣ; persen hasil = (hasil aktual / hasil teoritis) × 100%.' },
+      { body: 'Atom karbon bersifat tetravalen sehingga dapat membentuk rantai, cabang, cincin, serta ikatan tunggal atau rangkap. Hidrokarbon dikelompokkan menjadi alkana, alkena, alkuna, dan aromatik; pembakaran sempurna menghasilkan CO₂ dan H₂O, sedangkan pembakaran tidak sempurna dapat menghasilkan CO dan jelaga.', key: 'Rantai terbuka: alkana CₙH₂ₙ₊₂; alkena CₙH₂ₙ; alkuna CₙH₂ₙ₋₂.' },
+      { body: 'Termokimia membahas perubahan kalor yang menyertai reaksi dan perubahan fisika; perubahan entalpi dapat ditentukan melalui kalorimetri, Hukum Hess, atau energi ikatan. Pada kalorimetri, kalor yang diserap atau dilepas larutan berkaitan dengan massa, kalor jenis, dan perubahan suhu.', key: 'q = m c ΔT; ΔH reaksi ≈ energi ikatan diputus − energi ikatan dibentuk.' }
+    ],
+    XII: [
+      { body: 'Sifat larutan dipengaruhi jenis zat terlarut, konsentrasi, dan jumlah partikel; konsep konsentrasi digunakan dalam perhitungan sifat larutan. Materi ini juga mencakup kesetimbangan asam-basa, garam, larutan penyangga, serta koloid yang memiliki ukuran partikel dan sifat khas di antara larutan dan suspensi.', key: 'Molaritas: M = n/V; pH = −log[H⁺].' },
+      { body: 'Elektrokimia menghubungkan reaksi redoks dengan energi listrik melalui sel volta dan sel elektrolisis. Oksidasi selalu berlangsung di anoda dan reduksi di katoda; pada kondisi standar, E°sel positif menunjukkan reaksi sel berlangsung spontan.', key: 'E°sel = E°katoda − E°anoda; anoda = oksidasi, katoda = reduksi.' },
+      { body: 'Gugus fungsi merupakan bagian struktur yang menentukan sifat dan reaksi khas senyawa organik; contohnya alkohol, eter, aldehida, keton, asam karboksilat, ester, dan amina. Penamaan IUPAC dilakukan dengan menentukan rantai induk, memberi nomor yang sesuai, lalu mengenali gugus fungsi utama; reaksi esterifikasi menghasilkan ester dan air.', key: '−OH: alkohol; −CHO: aldehida; >C=O: keton; −COOH: asam karboksilat; −COO−: ester.' },
+      { body: 'Polimer adalah makromolekul yang tersusun dari unit ulang monomer; struktur rantai dan cara pembentukannya memengaruhi sifat serta kegunaan bahan. Polimerisasi adisi umumnya melibatkan monomer tak jenuh tanpa menghasilkan molekul kecil, sedangkan polimerisasi kondensasi disertai pelepasan molekul kecil seperti air atau HCl.', key: 'Adisi: tanpa produk samping molekul kecil; kondensasi: melepas molekul kecil (mis. H₂O).' }
+    ]
+  };
+
+  function renderTrainingContent(){
+    activeScreen='training';
+    const chapters=CURRICULUM[trainingGrade]||[];
+    const own=studentGrade();
+    const view=document.getElementById('appView');
+    const notes=trainingIntisari[trainingGrade]||[];
+    const summary=chapters.map((ch,index)=>{const note=notes[index]||{body:ch.summary||ch.takeaway||'',key:ch.takeaway||'Pelajari kembali konsep inti bab ini.'};return `<article class="training-chapter-summary"><h3>📘 ${esc(ch.title)}</h3><p class="training-intisari-body">${esc(note.body)}</p><div class="training-takeaway"><strong>Rumus / Kunci utama:</strong> ${esc(note.key)}</div></article>`}).join('');
+    const quiz=trainingQuestions.map((item,i)=>{const chosen=trainingAnswers[i];const answered=chosen!==undefined;const correct=answered&&chosen===item.ans;return `<article class="training-question"><h4>${i+1}. ${esc(item.q)} <span style="display:block;font-size:.76rem;font-weight:700;color:var(--muted,#94a3b8);margin-top:4px">Materi: ${esc(item.chapter)}</span></h4><div class="training-options">${item.opts.map((option,j)=>`<button class="training-option ${answered&&j===item.ans?'is-correct':''} ${answered&&j===chosen&&!correct?'is-wrong':''}" ${answered?'disabled':''} onclick="answerTrainingQuestion(${i},${j})">${String.fromCharCode(65+j)}. ${esc(option)}</button>`).join('')}</div>${answered?`<div class="training-feedback"><strong>${correct?'✓ Tepat!':'Belum tepat.'}</strong> ${correct?'Jawabanmu benar.':'Jawaban yang benar: '+esc(item.opts[item.ans])+'.'}<br><span>${esc(item.explanation)}</span></div>`:''}</article>`}).join('');
+    const count=Object.keys(trainingAnswers).length;
+    const allDone=count===trainingQuestions.length && trainingQuestions.length>0;
+    const score=trainingQuestions.reduce((sum,item,i)=>sum+(trainingAnswers[i]===item.ans?1:0),0);
+    view.innerHTML=`<main class="training-page"><div class="training-head"><div><div class="home-eyebrow">🧭 MODE TRAINING · KELAS ${trainingGrade}</div><h1 class="training-title">Kilas Balik Ringkas</h1><p class="training-subtitle">${gradeOrder.indexOf(trainingGrade)<gradeOrder.indexOf(own)?'Kilas balik materi':'Persiapan materi'} Kelas ${trainingGrade} · Seluruh bab dirangkum dalam satu halaman terpadu.</p></div><button class="training-back" onclick="openTrainingMode()">← Pilih Kelas Lain</button></div><section class="training-summary">${summary}</section><section class="training-quiz"><h2>⚡ Latihan Cepat · 5 Soal Campuran Lintas Bab</h2><p class="training-subtitle">Pilih jawaban pada setiap soal. Koreksi dan pembahasan singkat muncul langsung setelah kamu menjawab.</p>${quiz}${allDone?`<div class="training-result"><h3>🎉 Latihan selesai!</h3><p>Skor latihan mandirimu: <strong>${score}/${trainingQuestions.length}</strong> (${Math.round(score/trainingQuestions.length*100)}%).</p><p>Hasil ini hanya untuk refleksi belajar dan tidak memengaruhi progres kelas utama atau Rapor Guru.</p><button class="training-primary" onclick="renderTrainingClassPicker()">Kembali ke Pilihan Training</button></div>`:`<p class="training-subtitle">Terjawab: ${count}/${trainingQuestions.length} soal</p>`}</section></main>`;
+  }
+  window.answerTrainingQuestion=function(index,choice){
+    if(trainingAnswers[index]!==undefined || !trainingQuestions[index]) return;
+    if(!Number.isInteger(choice)||choice<0||choice>=trainingQuestions[index].opts.length) return;
+    trainingAnswers[index]=choice;
+    renderTrainingContent();
+  };
+})();
+
+</script>
+
+<script id="student-whitelist-access-surgical">
+(() => {
+  const WHITELIST_KEY = "risywachem_student_whitelist_v1";
+  const DEMO_STUDENT = { name: "Siswa Demo RisywaChem", nis: "202601", grade: "X" };
+
+  function readWhitelist() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(WHITELIST_KEY) || "null");
+      if (Array.isArray(raw)) return raw;
+    } catch (e) {}
+    const seeded = [];
+    try { localStorage.setItem(WHITELIST_KEY, JSON.stringify(seeded)); } catch (e) {}
+    return seeded;
+  }
+  function writeWhitelist(list) {
+    try { localStorage.setItem(WHITELIST_KEY, JSON.stringify(list)); return true; }
+    catch (e) { return false; }
+  }
+  function cleanNis(value) { return String(value || "").trim(); }
+  function sameName(a,b) { return String(a || "").trim().replace(/\s+/g," ").toLocaleLowerCase() === String(b || "").trim().replace(/\s+/g," ").toLocaleLowerCase(); }
+  function profileKey(nis) { return risywaAccountKey(nis); }
+
+  // PERBAIKAN VALIDASI: tidak ada akun demo siswa yang otomatis diberi akses.
+  // Daftar akses hanya berisi siswa yang secara eksplisit ditambahkan melalui Panel Guru.
+  let whitelist = readWhitelist();
+
+  window.fillDemoStudentLogin = function() {
+    document.getElementById("loginStudentName").value = DEMO_STUDENT.name;
+    document.getElementById("loginStudentNim").value = DEMO_STUDENT.nis;
+    document.getElementById("loginStudentGrade").value = DEMO_STUDENT.grade;
+    setLoginAlert("Akun demo siswa terisi. Klik Masuk ke Laboratorium.", true);
+  };
+
+  window.submitStudentLogin = function() {
+    const name = document.getElementById("loginStudentName").value.trim();
+    const nis = cleanNis(document.getElementById("loginStudentNim").value);
+    const grade = document.getElementById("loginStudentGrade").value;
+    if (!name || !nis || !grade) {
+      setLoginAlert("Nama Lengkap, NIS, dan Kelas wajib diisi.");
+      return;
+    }
+    const registered = readWhitelist().find(s =>
+      cleanNis(s.nis) === nis && sameName(s.name, name) && s.grade === grade
+    );
+    if (!registered) {
+      setLoginAlert("Akses ditolak: Nama, NIS, atau Kelas belum terdaftar oleh Guru di data Rapor.");
+      return;
+    }
+
+    const key = profileKey(nis);
+    const oldProfile = state.students && state.students[key] || {};
+    state.userRole = "student";
+    state.teacherMode = false;
+    state.teacherPreviewMode = false;
+    state.previewRole = "";
+    state.studentName = registered.name;
+    state.studentNim = nis;
+    state.studentIdCode = nis;
+    state.verified = true;
+    state.grade = grade;
+    currentGrade = grade;
+    state.xp = Number(oldProfile.xp) || 0;
+    state.completed = { ...(oldProfile.completed || {}) };
+    state.chapterResults = { ...(oldProfile.chapterResults || {}) };
+    state.students = state.students || {};
+    state.students[key] = {
+      ...oldProfile, role:"student", name:registered.name, nim:nis, idCode:nis,
+      verified:true, grade, xp:state.xp, completed:{...state.completed},
+      chapterResults:{...state.chapterResults}
+    };
+    state.activeStudentKey = key;
+    saveState();
+    enterAuthenticatedApp();
+    showToast("Selamat datang, " + registered.name + "!");
+  };
+
+  let secretClickCount = 0;
+  let secretClickTimer = null;
+  window.handleSecretTeacherClick = function() {
+    secretClickCount += 1;
+    if (secretClickTimer) clearTimeout(secretClickTimer);
+    if (secretClickCount >= 3) {
+      secretClickCount = 0;
+      setLoginAlert("Membuka Panel Guru...", true);
+      setTimeout(openSecretTeacherPanel, 350);
+    } else {
+      secretClickTimer = setTimeout(() => { secretClickCount = 0; }, 850);
+    }
+  };
+
+  window.openSecretTeacherPanel = function() {
+    state.userRole = "teacher";
+    state.teacherMode = true;
+    state.teacherPreviewMode = false;
+    state.previewRole = "teacher";
+    state.studentName = "Administrator RisywaChem";
+    state.studentNim = "";
+    state.studentIdCode = "GURU-ADMIN";
+    state.verified = true;
+    state.activeStudentKey = "";
+    state.xp = 0;
+    state.completed = {};
+    state.chapterResults = {};
+    currentGrade = state.grade || "X";
+    saveState();
+    enterAuthenticatedApp();
+    showToast("Panel Kendali Guru terbuka.");
+  };
+
+  window.addWhitelistStudent = function() {
+    const name = document.getElementById("whitelistStudentName").value.trim();
+    const nis = cleanNis(document.getElementById("whitelistStudentNis").value);
+    const grade = document.getElementById("whitelistStudentGrade").value;
+    if (!name || !nis || !grade) { showToast("Lengkapi Nama, NIS, dan Kelas siswa."); return; }
+    if (!/^\d+$/.test(nis)) { showToast("NIS harus berupa angka."); return; }
+    const list = readWhitelist();
+    if (list.some(s => cleanNis(s.nis) === nis)) { showToast("NIS tersebut sudah terdaftar."); return; }
+    list.push({name,nis,grade});
+    if (!writeWhitelist(list)) { showToast("Gagal menyimpan daftar siswa di browser."); return; }
+    const key = profileKey(nis);
+    state.students = state.students || {};
+    const previous = state.students[key] || {};
+    state.students[key] = {
+      ...previous, role:"student", name, nim:nis, idCode:nis, verified:false, grade,
+      xp:Number(previous.xp)||0, completed:{...(previous.completed||{})},
+      chapterResults:{...(previous.chapterResults||{})}
+    };
+    saveState();
+    renderTeacherDashboard();
+    showToast("Siswa berhasil ditambahkan ke daftar akses.");
+  };
+
+  window.removeWhitelistStudent = function(nis) {
+    if (!confirm("Hapus siswa ini dari daftar akses Guru? Siswa tidak dapat login setelah dihapus.")) return;
+    const list = readWhitelist().filter(s => cleanNis(s.nis) !== cleanNis(nis));
+    writeWhitelist(list);
+    const key = profileKey(nis);
+    if (state.students && state.students[key]) {
+      // Keep historical progress in storage, but the removed student loses login authorization.
+      state.students[key].accessRevoked = true;
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    renderTeacherDashboard();
+    showToast("Akses siswa telah dihapus.");
+  };
+
+  // Render report using the access whitelist as the authoritative student roster.
+  const originalRenderTeacherDashboard = renderTeacherDashboard;
+  renderTeacherDashboard = function() {
+    const body = document.getElementById("infoModalBody");
+    if (!body) return;
+    const roster = readWhitelist();
+    const allEntries = roster.map(s => {
+      const key = profileKey(s.nis);
+      const profile = state.students && state.students[key] || {};
+      return [key, {...profile, role:"student", name:s.name, nim:s.nis, idCode:s.nis, grade:s.grade}];
+    });
+    const entries = allEntries.filter(([,p]) => teacherReportGradeFilter === "ALL" || p.grade === teacherReportGradeFilter);
+    const filters = [["ALL","Semua Kelas"],["X","Kelas X"],["XI","Kelas XI"],["XII","Kelas XII"]];
+    const filterHtml = filters.map(([value,label]) =>
+      `<button type="button" class="teacher-report-filter ${teacherReportGradeFilter === value ? "active" : ""}" aria-pressed="${teacherReportGradeFilter === value}" onclick="setTeacherReportGradeFilter('${value}')">${label}</button>`
+    ).join("");
+    const rows = entries.map(([key,p]) => {
+      const seals = getTeacherReportGradeSeals(p,p.grade);
+      const total = (CURRICULUM[p.grade] || []).length;
+      const score = getTeacherReportGradeScore(p,p.grade);
+      const xp = getTeacherReportGradeXp(p,p.grade);
+      return `<tr>
+        <td><strong>${escapeHtml(p.name)}</strong><div class="font-mono" style="font-size:.72rem;color:var(--text-secondary)">${escapeHtml(p.nim)}</div></td>
+        <td><span class="teacher-report-class-badge">${escapeHtml(p.grade)}</span></td>
+        <td>${xp} XP</td><td>${seals}/${total}</td><td>${score}/100</td>
+        <td><button class="btn" style="font-size:.74rem;padding:6px 8px;border-color:var(--accent-rose);color:var(--accent-rose)" onclick="removeWhitelistStudent('${escapeHtml(p.nim)}')">Hapus</button>
+        <button class="btn" style="font-size:.74rem;padding:6px 8px" onclick="resetStudentProgress('${escapeHtml(key)}')">↻ Reset</button></td>
+      </tr>`;
+    }).join("");
+    body.innerHTML = `
+      <main class="teacher-report-fullpage">
+        <header class="teacher-report-topbar">
+          <div><span class="tag-seal">MODE GURU AKTIF</span><h2 style="margin-top:6px">📊 Rapor &amp; Progres Siswa</h2></div>
+          <nav class="teacher-report-actions" aria-label="Navigasi rapor Guru">
+            <button class="btn" type="button" onclick="closeModal('infoModal')">← Kembali ke Panel Guru</button>
+            <button class="btn btn-primary" type="button" onclick="openMediaInfoModal()">🪪 Info Media</button>
+          </nav>
+        </header>
+        <section class="teacher-report-content">
+          <p style="font-size:.9rem;color:var(--text-secondary);margin:8px 0 14px">Daftar ini menjadi whitelist akses login siswa. Pendaftaran dan penghapusan dikelola oleh Guru.</p>
+          <form class="whitelist-register" onsubmit="event.preventDefault();addWhitelistStudent();">
+            <div class="wide"><label for="whitelistStudentName">Nama Lengkap Siswa</label><input id="whitelistStudentName" type="text" placeholder="Nama lengkap siswa" required></div>
+            <div><label for="whitelistStudentNis">NIS (angka)</label><input id="whitelistStudentNis" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="Contoh: 202602" required></div>
+            <div><label for="whitelistStudentGrade">Kelas</label><select id="whitelistStudentGrade"><option value="X">Kelas X</option><option value="XI">Kelas XI</option><option value="XII">Kelas XII</option></select></div>
+            <button class="btn btn-primary" type="submit">+ Tambah ke Daftar</button>
+          </form>
+          <div class="teacher-report-filters" role="group" aria-label="Filter kelas rapor">${filterHtml}</div>
+          <div class="sim-box teacher-report-table-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <strong>Menampilkan ${entries.length} dari ${roster.length} siswa terdaftar</strong>
+              <button class="btn btn-primary" onclick="exportTeacherProgressCSV()">⬇ Unduh CSV</button>
+            </div>
+            ${entries.length ? `<div class="teacher-report-table-wrap"><table class="teacher-report-table">
+              <thead><tr><th>Nama / NIS</th><th>Kelas</th><th>XP</th><th>Segel</th><th>Nilai Rata-rata</th><th>Aksi</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table></div>` : `<p style="color:var(--text-secondary);font-size:.86rem;padding:10px 0">Belum ada siswa terdaftar untuk filter kelas ini.</p>`}
+          </div>
+        </section>
+      </main>`;
+    document.getElementById('infoModal').classList.add('teacher-report-fullscreen');
+  };
+
+  // Export only the currently authorized roster.
+  exportTeacherProgressCSV = function() {
+    if (!isTeacherMode()) return;
+    const rows = [["Nama","NIS","Kelas","XP","Segel","Total Segel Kelas","Skor Rata-rata"]];
+    readWhitelist().forEach(s => {
+      if (teacherReportGradeFilter !== "ALL" && s.grade !== teacherReportGradeFilter) return;
+      const p = state.students && state.students[profileKey(s.nis)] || {};
+      rows.push([s.name,s.nis,s.grade,getTeacherReportGradeXp({...p,chapterResults:p.chapterResults||{}},s.grade),getTeacherReportGradeSeals({...p,completed:p.completed||{}},s.grade),(CURRICULUM[s.grade]||[]).length,getTeacherReportGradeScore(p,s.grade)]);
+    });
+    const csv = "\uFEFF" + rows.map(row => row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(",")).join("\r\n");
+    const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download="rapor-risywachem.csv"; a.click(); URL.revokeObjectURL(url);
+  };
+})();
+</script>
+
+
+
+<!-- PERBAIKAN LOGIN GURU -->
+<style id="perbaikan-login-guru-styles">
+  #risywaTeacherLoginOverlay {
+    position:fixed; inset:0; z-index:10050; display:none;
+    align-items:center; justify-content:center; padding:18px;
+    background:rgba(2,8,23,.68); backdrop-filter:blur(6px);
+  }
+  #risywaTeacherLoginOverlay.open { display:flex; }
+  #risywaTeacherLoginOverlay .teacher-login-card {
+    width:min(100%,430px); max-height:90vh; overflow:auto;
+    padding:clamp(20px,4vw,28px); border-radius:22px;
+    background:#fff; color:#15384f; border:1px solid #cce7f3;
+    box-shadow:0 24px 75px rgba(2,20,40,.32);
+  }
+  #risywaTeacherLoginOverlay .teacher-login-card h2 {
+    margin:0 0 5px; color:#123b59; font-size:1.35rem;
+  }
+  #risywaTeacherLoginOverlay .teacher-login-card p {
+    margin:0 0 14px; color:#668195; font-size:.84rem;
+  }
+  #risywaTeacherLoginOverlay .teacher-login-card label {
+    display:block; margin-bottom:5px; color:#45677c;
+    font-size:.8rem; font-weight:800;
+  }
+  #risywaTeacherLoginOverlay .teacher-login-card input {
+    width:100%; padding:11px 12px; border:1px solid #cbdde8;
+    border-radius:12px; background:#f8fbfd; color:#15384f;
+    font:inherit; font-size:.9rem;
+  }
+  #risywaTeacherLoginOverlay .teacher-login-error {
+    min-height:22px; margin-top:8px; color:#dc2626;
+    font-size:.8rem; font-weight:800;
+  }
+  #risywaTeacherLoginOverlay .teacher-login-actions {
+    display:flex; gap:9px; margin-top:12px;
+  }
+  #risywaTeacherLoginOverlay .teacher-login-actions button {
+    flex:1; justify-content:center;
+  }
+  /* PERBAIKAN LOGIN GURU: ikon atom kecil dan samar di pojok kanan bawah kartu login */
+  #loginGate .login-shell { position:relative; }
+  #loginGate .login-shell > .login-teacher-atom-trigger {
+    position:absolute; right:7px; bottom:6px; z-index:3;
+    display:grid; place-items:center;
+    width:19px; height:19px; padding:0; margin:0;
+    border:0; border-radius:50%;
+    background:transparent; color:#64748b;
+    font-size:14px; line-height:1;
+    opacity:.19; box-shadow:none;
+    cursor:pointer; user-select:none; touch-action:manipulation;
+    transition:opacity .15s ease;
+  }
+  #loginGate .login-shell > .login-teacher-atom-trigger:hover {
+    opacity:.32;
+  }
+  #loginGate .login-shell > .login-teacher-atom-trigger:focus-visible {
+    opacity:.65; outline:1px solid #94a3b8; outline-offset:2px;
+  }
+  #loginGate .login-welcome .tag-seal {
+    cursor:default; user-select:none;
+  }
+  @media(max-width:480px) {
+    #risywaTeacherLoginOverlay .teacher-login-card { padding:19px; }
+    #risywaTeacherLoginOverlay .teacher-login-actions { flex-direction:column; }
+  }
+</style>
+
+<script id="perbaikan-login-guru-script">
+(() => {
+  let logoClickCount = 0;
+  let logoClickTimer = null;
+  let returnContext = null;
+
+  // PERBAIKAN LOGIN GURU: bersihkan pemicu lama; pemicu tiga klik berada di sudut kanan bawah kartu login.
+  const oldGateDot = document.querySelector('#loginGate button[aria-label="Akses rahasia Guru"]');
+  if (oldGateDot) oldGateDot.remove();
+
+  const oldFloatingAtom = document.getElementById('risywaSecretAtomButton');
+  if (oldFloatingAtom) oldFloatingAtom.remove();
+
+  const oldPinOverlay = document.getElementById('risywaTeacherPinOverlay');
+  if (oldPinOverlay) oldPinOverlay.remove();
+
+  const loginOverlay = document.createElement('div');
+  loginOverlay.id = 'risywaTeacherLoginOverlay';
+  loginOverlay.innerHTML = `
+    <section class="teacher-login-card" role="dialog" aria-modal="true"
+      aria-labelledby="risywaTeacherLoginTitle">
+      <h2 id="risywaTeacherLoginTitle">👩‍🏫 Login Guru</h2>
+      <p>Masukkan identitas Guru untuk membuka Panel Kendali RisywaChem Quest.</p>
+      <form id="risywaTeacherLoginForm">
+        <div class="form-group">
+          <label for="risywaTeacherName">Nama</label>
+          <input id="risywaTeacherName" name="teacherName" type="text"
+            autocomplete="name" placeholder="Masukkan nama lengkap" required>
+        </div>
+        <div class="form-group">
+          <label for="risywaTeacherIdentity">NIM / NIP</label>
+          <input id="risywaTeacherIdentity" name="teacherIdentity" type="text"
+            autocomplete="username" placeholder="Masukkan NIM atau NIP" required>
+        </div>
+        <div class="form-group">
+          <label for="risywaTeacherPassword">Kata Sandi</label>
+          <input id="risywaTeacherPassword" name="teacherPassword" type="password"
+            autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+        </div>
+        <div id="risywaTeacherLoginError" class="teacher-login-error"
+          role="alert" aria-live="polite"></div>
+        <div class="teacher-login-actions">
+          <button type="submit" class="btn btn-primary">Masuk / Login Guru</button>
+          <button type="button" class="btn" id="risywaTeacherLoginCancel">Batal</button>
+        </div>
+      </form>
+    </section>`;
+  document.body.appendChild(loginOverlay);
+
+  const teacherForm = document.getElementById('risywaTeacherLoginForm');
+  const teacherNameInput = document.getElementById('risywaTeacherName');
+  const teacherIdentityInput = document.getElementById('risywaTeacherIdentity');
+  const teacherPasswordInput = document.getElementById('risywaTeacherPassword');
+  const teacherError = document.getElementById('risywaTeacherLoginError');
+
+  function openTeacherLogin() {
+    logoClickCount = 0;
+    if (logoClickTimer) clearTimeout(logoClickTimer);
+    teacherForm.reset();
+    teacherError.textContent = '';
+    loginOverlay.classList.add('open');
+    setTimeout(() => teacherNameInput.focus(), 30);
+  }
+
+  function closeTeacherLogin() {
+    loginOverlay.classList.remove('open');
+    teacherError.textContent = '';
+  }
+
+  function handleLogoClick() {
+    logoClickCount += 1;
+    if (logoClickTimer) clearTimeout(logoClickTimer);
+
+    if (logoClickCount >= 3) {
+      openTeacherLogin();
+      return;
+    }
+
+    logoClickTimer = setTimeout(() => {
+      logoClickCount = 0;
+    }, 850);
+  }
+
+  // PERBAIKAN LOGIN GURU: event klik tiga kali dipasang pada ikon atom kecil di sudut kanan bawah.
+  const loginLogo = document.getElementById('loginTeacherAtomTrigger');
+  if (loginLogo) {
+    loginLogo.addEventListener('click', handleLogoClick);
+    loginLogo.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handleLogoClick();
+      }
+    });
+  }
+
+  document.getElementById('risywaTeacherLoginCancel').addEventListener('click', closeTeacherLogin);
+  loginOverlay.addEventListener('click', event => {
+    if (event.target === loginOverlay) closeTeacherLogin();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && loginOverlay.classList.contains('open')) closeTeacherLogin();
+  });
+
+  teacherForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const teacherName = teacherNameInput.value.trim();
+    const teacherIdentity = teacherIdentityInput.value.trim();
+    const teacherPassword = teacherPasswordInput.value;
+
+    if (!teacherName || !teacherIdentity || !teacherPassword) {
+      teacherError.textContent = 'Lengkapi Nama, NIM/NIP, dan Kata Sandi.';
+      return;
+    }
+
+    const teacherKey = risywaAccountKey(teacherIdentity);
+    const teacherAccounts = readRisywaAccounts();
+    const savedTeacher = teacherAccounts[teacherKey];
+    const demoTeacherValid = teacherName.toLowerCase() === RISYWA_DEMO_TEACHER.name.toLowerCase() &&
+      teacherIdentity === RISYWA_DEMO_TEACHER.nip && teacherPassword === RISYWA_DEMO_TEACHER.password;
+    const savedTeacherValid = savedTeacher && savedTeacher.role === 'teacher' &&
+      String(savedTeacher.name || '').trim().toLowerCase() === teacherName.toLowerCase() &&
+      String(savedTeacher.nip || '').trim() === teacherIdentity && savedTeacher.password === teacherPassword;
+    if (!demoTeacherValid && !savedTeacherValid) {
+      teacherError.textContent = 'Nama, NIM/NIP, atau kata sandi guru tidak sesuai.';
+      return;
+    }
+    if (typeof sfxClick === 'function') sfxClick();
+    closeTeacherLogin();
+    window.openSecretTeacherPanel(teacherName, teacherIdentity, teacherPassword);
+  });
+
+  window.handleSecretTeacherClick = handleLogoClick;
+
+  window.openSecretTeacherPanel = function(teacherName, teacherIdentity) {
+    if (!returnContext) {
+      const gate = document.getElementById('loginGate');
+      returnContext = gate && gate.classList.contains('visible')
+        ? {origin:'gate'}
+        : {origin:'student', state:JSON.parse(JSON.stringify(state)), screen:activeScreen || 'home'};
+    }
+
+    state.userRole = 'teacher';
+    state.teacherMode = true;
+    state.teacherPreviewMode = false;
+    state.previewRole = 'teacher';
+    state.studentName = teacherName || 'Administrator RisywaChem';
+    state.studentNim = teacherIdentity || '';
+    state.studentIdCode = 'GURU-ADMIN';
+    state.verified = true;
+    state.activeStudentKey = '';
+    state.xp = 0;
+    state.completed = {};
+    state.chapterResults = {};
+    currentGrade = state.grade || 'X';
+    saveState();
+    enterAuthenticatedApp();
+    showToast('Panel Kendali Guru terbuka.');
+  };
+
+  window.returnFromSecretTeacherPanel = function() {
+    if (!returnContext || returnContext.origin === 'gate') {
+      returnContext = null;
+      state.userRole = 'guest';
+      state.teacherMode = false;
+      state.teacherPreviewMode = false;
+      state.previewRole = '';
+      state.verified = false;
+      state.studentName = '';
+      state.studentNim = '';
+      state.studentIdCode = '';
+      state.activeStudentKey = '';
+      state.xp = 0;
+      state.completed = {};
+      state.chapterResults = {};
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+      const logout = document.getElementById('accountLogoutBtn');
+      if (logout) logout.remove();
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.add('auth-hidden');
+      showLoginScreen();
+      return;
+    }
+
+    const snapshot = returnContext.state;
+    returnContext = null;
+    Object.keys(state).forEach(key => { delete state[key]; });
+    Object.assign(state, snapshot);
+    currentGrade = state.grade || 'X';
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    enterAuthenticatedApp();
+    showToast('Kembali ke sesi siswa tanpa logout.');
+  };
+
+  const previousRenderHome = renderHome;
+  renderHome = function() {
+    previousRenderHome();
+    if (!isTeacherMode()) return;
+    const teacherHead = document.querySelector('#appView .teacher-head');
+    if (teacherHead && !document.getElementById('risywaTeacherReturnButton')) {
+      const backButton = document.createElement('button');
+      backButton.type = 'button';
+      backButton.id = 'risywaTeacherReturnButton';
+      backButton.className = 'btn';
+      backButton.style.marginTop = '14px';
+      backButton.textContent = returnContext && returnContext.origin === 'student'
+        ? '← Kembali ke Sesi Siswa' : '← Kembali ke Gerbang Masuk';
+      backButton.addEventListener('click', window.returnFromSecretTeacherPanel);
+      teacherHead.appendChild(backButton);
+    }
+  };
+})();
+</script>
+<!-- PERBAIKAN LOGIN GURU -->
+
+
+<style id="student-topbar-simplify-surgical">
+  .topbar-actions .student-hidden-nav { display:none !important; }
+</style>
+<script id="student-topbar-simplify-surgical">
+(function(){
+  const actions = document.querySelector('.topbar-actions');
+  if(!actions) return;
+  const buttons = Array.from(actions.querySelectorAll('button'));
+  const mediaButton = buttons.find(b => /Info Media/.test(b.textContent));
+  const teacherButton = buttons.find(b => /Mode Guru/.test(b.textContent));
+  if(mediaButton) mediaButton.id = 'topbarInfoMediaBtn';
+  if(teacherButton) teacherButton.id = 'topbarTeacherModeBtn';
+
+  function syncStudentNavigation(){
+    const role = state && state.userRole;
+    const isStudent = role === 'student' && !isTeacherMode();
+    if(mediaButton) mediaButton.classList.toggle('student-hidden-nav', isStudent);
+    if(teacherButton) teacherButton.classList.toggle('student-hidden-nav', isStudent);
+  }
+
+  const originalEnterAuthenticatedApp = enterAuthenticatedApp;
+  enterAuthenticatedApp = function(){
+    originalEnterAuthenticatedApp.apply(this, arguments);
+    syncStudentNavigation();
+  };
+
+  const originalLogoutRisywaAccount = logoutRisywaAccount;
+  logoutRisywaAccount = function(){
+    originalLogoutRisywaAccount.apply(this, arguments);
+    syncStudentNavigation();
+  };
+
+  // Pastikan akses Info Media tetap tersedia dari dalam dashboard/rapor Guru.
+  const originalTeacherDashboard = renderTeacherDashboard;
+  renderTeacherDashboard = function(){
+    originalTeacherDashboard.apply(this, arguments);
+    if(!isTeacherMode()) return;
+    const body = document.getElementById('infoModalBody');
+    if(!body || body.querySelector('#teacherInfoMediaBtn')) return;
+    const header = body.firstElementChild;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'teacherInfoMediaBtn';
+    button.className = 'btn';
+    button.textContent = '🪪 Info Media';
+    button.addEventListener('click', function(){
+      closeModal('infoModal');
+      openMediaInfoModal();
+    });
+    if(header){
+      const closeButton = header.querySelector('button');
+      if(closeButton && closeButton.parentElement === header){
+        closeButton.parentElement.insertBefore(button, closeButton);
+      } else {
+        header.appendChild(button);
+      }
+    } else {
+      body.insertBefore(button, body.firstChild);
+    }
+  };
+
+  // Initial state is guest/login; authenticated rendering updates visibility above.
+  syncStudentNavigation();
+})();
+</script>
+
+
+
+<!-- STRICT SURGICAL PATCH: LearningApps 5/5 gate + randomized quiz option positions -->
+<script id="learningapps-quiz-surgical-patch">
+(function(){
+  function matchedFive(){
+    if (typeof currentChapter === "undefined" || !currentChapter) return false;
+    try {
+      const st = getLearningAppsState(currentChapter);
+      const totalPairs = Array.isArray(st.pairs) ? st.pairs.length : 0;
+      const matchedCount = Object.keys(st.matched || {}).length;
+      return totalPairs > 0 && matchedCount === totalPairs;
+    } catch(e){ return false; }
+  }
+
+  const originalCanUnlockStage = canUnlockStage;
+  canUnlockStage = function(st){
+    if (st === 3 && !isTeacherMode()) return !!stageProgress.explored && matchedFive();
+    return originalCanUnlockStage(st);
+  };
+
+  const originalStepExploreCard = stepExploreCard;
+  stepExploreCard = function(delta){
+    if (delta > 0 && currentChapter && exploreCardIdx >= currentChapter.slides.length - 1 && !isTeacherMode() && !matchedFive()) {
+      sfxError();
+      showToast("Selesaikan seluruh pasangan konsep (5/5) terlebih dahulu untuk membuka Lab 3D!");
+      return;
+    }
+    return originalStepExploreCard(delta);
+  };
+
+  const originalCompleteExploration = completeExploration;
+  completeExploration = function(){
+    if (!isTeacherMode() && !matchedFive()) {
+      sfxError();
+      showToast("Selesaikan seluruh pasangan konsep (5/5) terlebih dahulu untuk membuka Lab 3D!");
+      return;
+    }
+    return originalCompleteExploration();
+  };
+
+  function shuffleChapterOptions(ch){
+    if (!ch || !Array.isArray(ch.quiz)) return;
+    ch.quiz.forEach(function(q){
+      if (!q || !Array.isArray(q.opts) || !Number.isInteger(Number(q.ans))) return;
+      const oldOpts = q.opts.slice();
+      const oldAns = Number(q.ans);
+      const correctValue = oldOpts[oldAns];
+      // Fisher-Yates: shuffle options and derive the new correct-answer index by value identity.
+      const shuffled = oldOpts.map((value, originalIndex)=>({value, originalIndex}));
+      for(let i=shuffled.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+      }
+      q.opts = shuffled.map(x=>x.value);
+      let newAns = shuffled.findIndex(x=>x.originalIndex===oldAns);
+      if(newAns < 0) newAns = q.opts.indexOf(correctValue);
+      q.ans = newAns;
+    });
+  }
+
+  const originalOpenChapter = openChapter;
+  openChapter = function(chapterId){
+    const found = findChapter(chapterId);
+    if(found) shuffleChapterOptions(found.chapter);
+    return originalOpenChapter(chapterId);
+  };
+
+  const originalResetQuizAttempt = resetQuizAttempt;
+  resetQuizAttempt = function(){
+    if(currentChapter) shuffleChapterOptions(currentChapter);
+    return originalResetQuizAttempt();
+  };
+})();
+</script>
+
+
+<style id="teacher-report-fullscreen-surgical">
+  #infoModal.teacher-report-fullscreen {
+    position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+    min-height:100vh!important;padding:0!important;margin:0!important;border:0!important;
+    border-radius:0!important;background:var(--page-bg, #f8fafc)!important;
+    display:none;overflow-y:auto!important;overflow-x:hidden!important;z-index:10000!important;
+    align-items:stretch!important;justify-content:stretch!important;backdrop-filter:none!important;
+  }
+  #infoModal.teacher-report-fullscreen.open {display:block!important;}
+  #infoModal.teacher-report-fullscreen .modal-panel {
+    width:100vw!important;max-width:none!important;min-width:0!important;min-height:100vh!important;
+    height:auto!important;max-height:none!important;margin:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+    background:var(--page-bg, #f8fafc)!important;overflow:visible!important;
+  }
+  #infoModal:has(.teacher-report-fullpage) {background:var(--page-bg, #f8fafc)!important;}
+  .teacher-report-fullpage {width:100%;min-height:100vh;box-sizing:border-box;margin:0;padding:24px 32px;color:var(--text-primary);background:var(--page-bg, #f8fafc);}
+  .teacher-report-topbar {max-width:1280px;width:100%;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--border-subtle);}
+  .teacher-report-actions {display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+  .teacher-report-content {width:100%;max-width:1280px;margin:0 auto;}
+  .teacher-report-fullpage .whitelist-register {width:100%;box-sizing:border-box;}
+  .teacher-report-fullpage .teacher-report-filters {width:100%;}
+  .teacher-report-fullpage .teacher-report-table-card {width:100%;box-sizing:border-box;margin-top:12px;}
+  .teacher-report-fullpage .teacher-report-table-wrap {width:100%;max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+  .teacher-report-fullpage .teacher-report-table {width:100%;min-width:720px;border-collapse:collapse;}
+  @media(max-width:768px){
+    .teacher-report-fullpage{padding:14px 12px!important;}
+    .teacher-report-topbar{align-items:flex-start;}
+    .teacher-report-actions{width:100%;}
+    .teacher-report-actions .btn{flex:1 1 auto;}
+    .teacher-report-fullpage .teacher-report-table-wrap{overflow-x:auto!important;}
+  }
+</style>
+
+
+<!-- ================================================================
+     PERBAIKAN LANJUTAN LOGIN SISWA & PANEL GURU (03-12-2026)
+     - Login siswa hanya menerima identitas yang didaftarkan Guru.
+     - Rapor tabel, filter kelas, CSV, tambah/hapus/reset siswa.
+     - Data siswa dan progres dicadangkan terstruktur di localStorage.
+     - Validasi login rahasia Guru memakai identitas dan kata sandi.
+     ================================================================ -->
+<style id="risywa-teacher-report-and-login-fixes">
+  /* PERBAIKAN: hilangkan sisa teks penyimpanan lokal bila masih ada pada versi sumber. */
+  #loginGate .login-identity-mini { display:none !important; }
+  /* PERBAIKAN: posisi ikon atom tersembunyi di pojok kanan bawah gerbang masuk. */
+  #loginGate .login-shell { position:relative; }
+  #loginGate .login-shell > #loginTeacherAtomTrigger {
+    position:absolute; right:7px; bottom:6px; z-index:5;
+    width:19px; height:19px; padding:0; margin:0;
+    display:grid; place-items:center; border:0; border-radius:50%;
+    background:transparent; color:#64748b; font-size:14px; line-height:1;
+    opacity:.17; box-shadow:none; cursor:pointer; touch-action:manipulation;
+  }
+  #loginGate .login-shell > #loginTeacherAtomTrigger:hover { opacity:.24; }
+  .teacher-report-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;}
+  .teacher-report-filters {display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .teacher-report-filters select {padding:9px 11px;border:1px solid #cbd9df;border-radius:10px;background:#fff;color:#1e4052;font:inherit;}
+  .teacher-report-table-wrap {width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #dce7eb;border-radius:13px;background:#fff;}
+  .teacher-report-table {width:100%;min-width:760px;border-collapse:collapse;font-size:.84rem;}
+  .teacher-report-table th,.teacher-report-table td {padding:11px 10px;border-bottom:1px solid #e7eef1;text-align:left;vertical-align:middle;}
+  .teacher-report-table th {background:#eff7f8;color:#31566a;font-weight:900;white-space:nowrap;}
+  .teacher-report-table tr:last-child td {border-bottom:0;}
+  .teacher-report-actions {display:flex;gap:6px;flex-wrap:wrap;}
+  .teacher-report-add-form {display:none;background:#f3f8fa;border:1px solid #d5e3e8;padding:14px;border-radius:13px;margin:12px 0;}
+  .teacher-report-add-form.open {display:block;}
+  .teacher-report-add-form .form-group {margin:9px 0;}
+  .teacher-report-add-form input,.teacher-report-add-form select {width:100%;padding:10px 12px;border:1px solid #cbd9df;border-radius:10px;background:#fff;color:#15384f;font:inherit;}
+  .teacher-report-add-form label {display:block;margin-bottom:5px;font-size:.82rem;font-weight:800;color:#456477;}
+  @media(max-width:700px){.teacher-report-toolbar{align-items:stretch}.teacher-report-filters{width:100%}.teacher-report-filters select{flex:1;min-width:0}}
+</style>
+<script id="risywa-teacher-student-registry-fix">
+(() => {
+  const REGISTRY_KEY = 'risywachem_students_registry_v1';
+  let reportGradeFilter = 'ALL';
+
+  function normalizeGrade(value) {
+    const g = String(value || '').toUpperCase().replace('KELAS','').trim();
+    return ['X','XI','XII'].includes(g) ? g : 'X';
+  }
+  function studentProfiles() {
+    if (!state.students || typeof state.students !== 'object') state.students = {};
+    let whitelist = [];
+    try { whitelist = JSON.parse(localStorage.getItem('risywachem_student_whitelist_v1') || '[]') || []; } catch(e) { whitelist = []; }
+    return Object.entries(state.students).filter(([key,p]) => {
+      if (!p || typeof p !== 'object' || !String(p.nim || p.idCode || '').trim()) return false;
+      if ((p.role || 'student') !== 'student' || (p.userRole && p.userRole !== 'student') || p.accessRevoked) return false;
+      const nisKey = risywaAccountKey(p.nim || p.idCode || key);
+      return whitelist.some(item => risywaAccountKey(item.nis) === nisKey &&
+        String(item.name || '').trim().toLocaleLowerCase('id-ID') === String(p.name || '').trim().toLocaleLowerCase('id-ID') &&
+        normalizeGrade(item.grade) === normalizeGrade(p.grade));
+    });
+  }
+
+  // Sediakan akses terkontrol untuk integrasi Supabase yang berada pada script/IIFE terpisah.
+  // Fungsi aslinya tetap berada di closure ini sehingga tidak mengekspos state internal secara langsung.
+  window.risywaGetStudentProfiles = function() {
+    return studentProfiles();
+  };
+  function persistStudentRegistry() {
+    try {
+      const registry = {};
+      studentProfiles().forEach(([key,p]) => {
+        const nim = String(p.nim || p.idCode || '').trim();
+        registry[risywaAccountKey(nim)] = {
+          schemaVersion: 1, role: 'student', fullName: String(p.name || '').trim(),
+          nis: nim, grade: normalizeGrade(p.grade),
+          progress: { xp: Number(p.xp) || 0, seals: countCompletedForMap(p.completed),
+            completed: { ...(p.completed || {}) }, chapterResults: { ...(p.chapterResults || {}) },
+            averageScore: getStudentAverageScore(p) },
+          createdAt: p.createdAt || null, updatedAt: p.updatedAt || new Date().toISOString()
+        };
+      });
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
+    } catch (e) { console.warn('Tidak dapat menyimpan registry siswa:', e); }
+  }
+
+  // Bungkus penyimpanan inti agar progres terbaru selalu tersinkron ke registry terstruktur.
+  const originalSaveState = saveState;
+  saveState = function() {
+    const result = originalSaveState.apply(this, arguments);
+    persistStudentRegistry();
+    return result;
+  };
+
+  // Pendaftaran mandiri siswa dinonaktifkan; akun hanya dibuat dari Panel Guru.
+  window.registerStudentAccount = function() { setLoginAlert('Pendaftaran akun siswa hanya dapat dilakukan oleh Guru.'); };
+
+  // Login siswa: Nama Lengkap + NIS + Kelas harus cocok dengan data yang didaftarkan Guru.
+  window.submitStudentLogin = function() {
+    const nameEl = document.getElementById('loginStudentName');
+    const nimEl = document.getElementById('loginStudentNim');
+    const gradeEl = document.getElementById('loginStudentGrade');
+    const name = nameEl ? nameEl.value.trim() : '';
+    const nim = nimEl ? nimEl.value.trim() : '';
+    const grade = normalizeGrade(gradeEl ? gradeEl.value : '');
+    if (!name || !nim || !gradeEl) {
+      setLoginAlert('Nama Lengkap, NIS, dan Kelas wajib diisi.');
+      return;
+    }
+    const key = risywaAccountKey(nim);
+    const match = studentProfiles().find(([profileKey,p]) =>
+      (risywaAccountKey(p.nim || p.idCode || profileKey) === key) &&
+      String(p.name || '').trim().toLocaleLowerCase('id-ID') === name.toLocaleLowerCase('id-ID') &&
+      normalizeGrade(p.grade) === grade
+    );
+    if (!match) {
+      setLoginAlert('Akun belum terdaftar oleh Guru atau Nama, NIS, dan Kelas tidak cocok. Silakan hubungi Guru.');
+      return;
+    }
+    const [profileKey, profile] = match;
+    state.userRole = 'student'; state.teacherMode = false; state.teacherPreviewMode = false; state.previewRole = '';
+    state.studentName = profile.name; state.studentNim = String(profile.nim || profile.idCode || nim);
+    state.studentIdCode = state.studentNim; state.verified = true;
+    state.grade = normalizeGrade(profile.grade); currentGrade = state.grade;
+    state.xp = Number(profile.xp) || 0;
+    state.completed = { ...(profile.completed || {}) };
+    state.chapterResults = { ...(profile.chapterResults || {}) };
+    profile.lastLoginAt = new Date().toISOString(); profile.updatedAt = profile.lastLoginAt;
+    state.activeStudentKey = profileKey;
+    saveState(); enterAuthenticatedApp();
+    showToast('Selamat datang, ' + profile.name + '! Progres belajarmu berhasil dimuat.');
+  };
+
+  window.toggleTeacherAddStudentForm = function(forceOpen) {
+    const form = document.getElementById('teacherAddStudentForm');
+    if (!form) return;
+    const open = typeof forceOpen === 'boolean' ? forceOpen : !form.classList.contains('open');
+    form.classList.toggle('open', open);
+    if (open) document.getElementById('teacherNewStudentName')?.focus();
+  };
+
+  window.addStudentFromTeacher = async function() {
+    if (!isTeacherMode()) { showToast('Sesi Mode Guru tidak aktif. Silakan login kembali.'); return; }
+    const nameInput = document.getElementById('teacherNewStudentName');
+    const nisInput = document.getElementById('teacherNewStudentNis');
+    const gradeInput = document.getElementById('teacherNewStudentGrade');
+    const passwordInput = document.getElementById('teacherNewStudentPassword');
+    const name = nameInput?.value.trim() || '';
+    const nim = nisInput?.value.trim() || '';
+    const grade = normalizeGrade(gradeInput?.value || '');
+    const password = passwordInput?.value || '';
+    if (!name || !nim || !password) { showToast('Lengkapi Nama, NIS, Kelas, dan Kata Sandi Awal.'); return; }
+    const key = risywaAccountKey(nim);
+    if (!key || !/^\d+$/.test(nim)) { showToast('NIS harus berupa angka.'); nisInput?.focus(); return; }
+    if (password.length < 8) { showToast('Kata Sandi Awal minimal 8 karakter.'); passwordInput?.focus(); return; }
+    const duplicate = studentProfiles().some(([k,p]) => risywaAccountKey(p.nis || p.idCode || k) === key);
+    if (duplicate) { showToast('NIS tersebut sudah terdaftar.'); return; }
+
+    const form = document.getElementById('teacherAddStudentForm');
+    const submitButton = form?.querySelector('button[type="submit"]');
+    const oldButtonText = submitButton?.textContent || 'Simpan Siswa';
+    if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Menyimpan...'; }
+    try {
+      const db = window.risywaSupabase;
+      if (!db) throw new Error('Klien Supabase belum siap. Muat ulang halaman dan coba lagi.');
+      const { data: sessionData, error: sessionError } = await db.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData?.session) throw new Error('Sesi Guru tidak aktif. Silakan login Guru kembali.');
+      const { data, error } = await db.functions.invoke('register-student', {
+        body: { full_name: name, nis: nim, grade, password }
+      });
+      if (error || data?.error) {
+        let detail = data?.error || error?.message || 'Permintaan pendaftaran ditolak Supabase.';
+        try { if (error?.context?.json) { const body = await error.context.json(); detail = body?.error || body?.message || detail; } } catch (_) {}
+        throw new Error(detail);
+      }
+      const now = new Date().toISOString();
+      if (!state.students) state.students = {};
+      state.students[key] = {
+        schemaVersion: 1, role: 'student', userRole: 'student', name, fullName: name,
+        nim, nis: nim, idCode: nim, grade, verified: true,
+        xp: 0, completed: {}, chapterResults: {}, createdAt: now, updatedAt: now
+      };
+      const whitelistKey = 'risywachem_student_whitelist_v1';
+      let whitelist = [];
+      try { whitelist = JSON.parse(localStorage.getItem(whitelistKey) || '[]') || []; } catch (_) {}
+      if (!whitelist.some(item => risywaAccountKey(item.nis) === key)) whitelist.push({ name, nis: nim, grade });
+      try { localStorage.setItem(whitelistKey, JSON.stringify(whitelist)); } catch (storageError) { console.warn('Cache siswa lokal tidak tersimpan:', storageError); }
+      saveState();
+      if (passwordInput) passwordInput.value = '';
+      if (nameInput) nameInput.value = '';
+      if (nisInput) nisInput.value = '';
+      toggleTeacherAddStudentForm(false);
+      renderTeacherDashboard();
+      showToast('Akun siswa ' + name + ' berhasil dibuat di Supabase.');
+    } catch (err) {
+      console.error('[RisywaChemQuest] Gagal mendaftarkan siswa:', err);
+      showToast('Gagal menyimpan siswa: ' + (err?.message || 'Kesalahan tidak diketahui.'));
+    } finally {
+      if (submitButton) { submitButton.disabled = false; submitButton.textContent = oldButtonText; }
+    }
+  };
+
+  window.deleteRegisteredStudent = function(key) {
+    if (!isTeacherMode() || !state.students || !state.students[key]) return;
+    const student = state.students[key];
+    if (!confirm('Hapus akun siswa ' + (student.name || key) + ' beserta progresnya?')) return;
+    delete state.students[key];
+    try {
+      const list = JSON.parse(localStorage.getItem('risywachem_student_whitelist_v1') || '[]') || [];
+      localStorage.setItem('risywachem_student_whitelist_v1', JSON.stringify(list.filter(item => risywaAccountKey(item.nis) !== risywaAccountKey(student.nim || student.idCode || key))));
+    } catch(e) {}
+    if (state.activeStudentKey === key) {
+      state.activeStudentKey = ''; state.studentName = ''; state.studentNim = '';
+      state.studentIdCode = ''; state.verified = false; state.xp = 0;
+      state.completed = {}; state.chapterResults = {};
+    }
+    saveState(); renderTeacherDashboard();
+    showToast('Akun siswa berhasil dihapus.');
+  };
+
+  window.exportTeacherStudentsCSV = function() {
+    if (!isTeacherMode()) return;
+    const rows = studentProfiles().filter(([,p]) => reportGradeFilter === 'ALL' || getTeacherReportStudentGrade(p) === reportGradeFilter);
+    const csvCell = value => '"' + String(value ?? '').replace(/"/g,'""') + '"';
+    const data = [['Nama Lengkap','NIS','Kelas','XP','Segel','Total Segel Kelas','Nilai Rata-rata']];
+    rows.forEach(([key,p]) => { const grade = getTeacherReportStudentGrade(p); const validGrade = ['X','XI','XII'].includes(grade); data.push([p.name || '',p.nim || p.idCode || key,grade,validGrade ? getTeacherReportGradeXp(p,grade) : (Number(p.xp)||0),validGrade ? getTeacherReportGradeSeals(p,grade) : countCompletedForMap(p.completed),validGrade ? (CURRICULUM[grade] || []).length : 14,validGrade ? getTeacherReportGradeScore(p,grade) : getStudentAverageScore(p)]); });
+    const csv = '\uFEFF' + data.map(row => row.map(csvCell).join(',')).join('\r\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = 'Rapor_RisywaChem_Quest.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  };
+
+  // Rapor asli ditampilkan langsung di area kanan; seluruh menu lain tetap memakai renderer aslinya.
+  window.renderTeacherDashboard = function() {
+    const body = document.getElementById('teacherContentArea') || document.getElementById('infoModalBody');
+    if (!body) return;
+    const all = studentProfiles();
+    const filtered = all.filter(([,p]) => reportGradeFilter === 'ALL' || getTeacherReportStudentGrade(p) === reportGradeFilter);
+    const rows = filtered.length ? filtered.map(([key,p]) => {
+      const grade = getTeacherReportStudentGrade(p); const validGrade = ['X','XI','XII'].includes(grade);
+      const seals = validGrade ? getTeacherReportGradeSeals(p,grade) : countCompletedForMap(p.completed);
+      const totalSeals = validGrade ? (CURRICULUM[grade] || []).length : 14;
+      const score = validGrade ? getTeacherReportGradeScore(p,grade) : getStudentAverageScore(p);
+      const xp = validGrade ? getTeacherReportGradeXp(p,grade) : (Number(p.xp)||0);
+      return `<tr>
+        <td><strong>${escapeHtml(p.name || 'Tanpa Nama')}</strong><div class="font-mono" style="font-size:.76rem;color:#668093">${escapeHtml(p.nim || p.idCode || key)}</div></td>
+        <td>Kelas ${escapeHtml(grade)}</td><td>${xp}</td>
+        <td>${seals}/${totalSeals}</td><td>${score}/100</td>
+        <td><div class="teacher-report-actions">
+          <button class="btn" type="button" style="padding:6px 9px" onclick="resetStudentProgress('${String(key).replace(/'/g,"\\'")}')">↻ Reset</button>
+          <button class="btn" type="button" style="padding:6px 9px;border-color:#e11d48;color:#e11d48" onclick="deleteRegisteredStudent('${String(key).replace(/'/g,"\\'")}')">Hapus</button>
+        </div></td></tr>`;
+    }).join('') : `<tr><td colspan="6" style="text-align:center;color:#718096;padding:22px">Belum ada siswa pada kelas yang dipilih.</td></tr>`;
+    body.innerHTML = `<div class="teacher-report-fullpage">
+      <div class="teacher-report-topbar"><div><span class="tag-seal">MODE GURU AKTIF</span><h2 style="margin-top:7px;color:#163d52">📊 Rapor &amp; Progres Siswa</h2>
+        <p style="font-size:.84rem;color:var(--text-secondary);margin-top:5px">Pantau akun dan capaian belajar siswa yang telah didaftarkan.</p></div>
+        <div class="teacher-report-actions"><button class="btn btn-primary" type="button" onclick="toggleTeacherAddStudentForm(true)">＋ Tambah Siswa</button><button class="btn" type="button" onclick="exportTeacherStudentsCSV()">⬇ Unduh CSV</button></div></div>
+      <div class="teacher-report-toolbar"><div class="teacher-report-filters"><label for="teacherReportGradeFilter" style="font-weight:800;color:#456477">Filter kelas</label>
+        <select id="teacherReportGradeFilter" onchange="window.setTeacherReportGradeFilter(this.value)">
+          <option value="ALL" ${reportGradeFilter==='ALL'?'selected':''}>Semua Kelas</option>
+          <option value="X" ${reportGradeFilter==='X'?'selected':''}>Kelas X</option>
+          <option value="XI" ${reportGradeFilter==='XI'?'selected':''}>Kelas XI</option>
+          <option value="XII" ${reportGradeFilter==='XII'?'selected':''}>Kelas XII</option>
+        </select></div><strong>Total akun siswa: ${all.length}</strong></div>
+      <form id="teacherAddStudentForm" class="teacher-report-add-form" onsubmit="event.preventDefault();addStudentFromTeacher()">
+        <h3 style="margin:0 0 8px;color:#163d52">＋ Form Tambah Siswa</h3>
+        <div class="form-group"><label for="teacherNewStudentName">Nama Lengkap</label><input id="teacherNewStudentName" type="text" autocomplete="name" placeholder="Masukkan nama lengkap siswa" required></div>
+        <div class="form-group"><label for="teacherNewStudentNis">NIS</label><input id="teacherNewStudentNis" type="text" inputmode="numeric" placeholder="Masukkan NIS siswa" required></div>
+        <div class="form-group"><label for="teacherNewStudentGrade">Kelas</label><select id="teacherNewStudentGrade"><option value="X">Kelas X</option><option value="XI">Kelas XI</option><option value="XII">Kelas XII</option></select></div>
+        <div class="form-group"><label for="teacherNewStudentPassword">Kata Sandi Awal</label><input id="teacherNewStudentPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" required></div>
+        <div class="teacher-report-actions"><button class="btn btn-primary" type="submit">Simpan Siswa</button><button class="btn" type="button" onclick="toggleTeacherAddStudentForm(false)">Batal</button></div>
+      </form>
+      <div class="teacher-report-table-card"><div class="teacher-report-table-wrap"><table class="teacher-report-table">
+        <thead><tr><th>Nama / NIS-NIM</th><th>Kelas</th><th>XP</th><th>Segel</th><th>Nilai Rata-rata</th><th>Aksi</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" style="border-color:var(--accent-rose);color:var(--accent-rose)" onclick="resetAllStudentData()">🗑 Reset Semua Data Siswa</button></div>
+    </div>`;
+  };
+
+  window.setTeacherReportGradeFilter = function(value) {
+    reportGradeFilter = ['X','XI','XII'].includes(value) ? value : 'ALL';
+    renderTeacherDashboard();
+  };
+
+  const previousResetAllStudentData = window.resetAllStudentData;
+  window.resetAllStudentData = function() {
+    if (!isTeacherMode()) return;
+    if (!confirm('Hapus SELURUH akun, daftar akses, dan progres siswa dari perangkat ini? Tindakan ini tidak dapat dibatalkan.')) return;
+    state.students = {}; state.xp = 0; state.completed = {}; state.chapterResults = {}; state.activeStudentKey = '';
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); localStorage.removeItem('risywachem_accounts_v1'); localStorage.setItem('risywachem_student_whitelist_v1','[]'); localStorage.setItem(REGISTRY_KEY,'{}'); } catch(e) {}
+    renderTeacherDashboard(); showToast('Seluruh akun, daftar akses, dan progres siswa telah direset.');
+  };
+
+  // Perbaiki mapping agar klik Rapor selalu menampilkan dashboard rapor, bukan panel kuis.
+  const originalShowTeacherSection = window.showTeacherSection;
+  window.showTeacherSection = function(section) {
+    if (!isTeacherMode()) return;
+    document.querySelectorAll('.teacher-sidebar-item').forEach(btn => {
+      const active = btn.dataset.teacherSection === section;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+    if (section === 'report') renderTeacherDashboard();
+    else if (typeof originalShowTeacherSection === 'function') originalShowTeacherSection(section);
+  };
+
+  // Login rahasia Guru sudah divalidasi pada submit form; fungsi pembuka asli dipertahankan
+  // agar mekanisme kembali ke Gerbang Masuk atau sesi sebelumnya tetap bekerja.
+
+  // Sinkronkan data yang sudah ada saat file dibuka agar siap dibaca/dipindahkan ke Supabase.
+  try { persistStudentRegistry(); } catch (e) {}
+})();
+</script>
+
+
+<!-- Integrasi Supabase Auth untuk Guru dan Siswa -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script id="risywachem-supabase-auth-integration">
+(() => {
+  const SUPABASE_URL = 'https://dgljjddubcqpzlxhxcoq.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5Pd3kzEh_jpJ6qsHUkDkqQ__xmpnU_T';
+  const TEACHER_EMAIL = 'risyar73@gmail.com';
+  const TEACHER_NIP = '123456';
+  if (!window.supabase || !window.supabase.createClient) {
+    console.error('Supabase JS gagal dimuat.');
+    return;
+  }
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.risywaSupabase = db;
+
+  // Tangkap submit pada fase capture agar validasi akun demo/lokal lama tidak dijalankan.
+  const teacherForm = document.getElementById('risywaTeacherLoginForm');
+  if (teacherForm) teacherForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const name = document.getElementById('risywaTeacherName')?.value.trim() || '';
+    const nip = document.getElementById('risywaTeacherIdentity')?.value.trim() || '';
+    const password = document.getElementById('risywaTeacherPassword')?.value || '';
+    const error = document.getElementById('risywaTeacherLoginError');
+    if (!name || !nip || !password) { if (error) error.textContent = 'Lengkapi Nama, NIP, dan Kata Sandi.'; return; }
+    if (nip !== TEACHER_NIP) { if (error) error.textContent = 'NIP guru tidak sesuai.'; return; }
+    const { data, error: authError } = await db.auth.signInWithPassword({ email: TEACHER_EMAIL, password });
+    if (authError || !data?.user) { if (error) error.textContent = 'Login gagal. Periksa kata sandi atau koneksi internet.'; return; }
+    if (typeof window.sfxClick === 'function') window.sfxClick();
+    document.getElementById('risywaTeacherLoginCancel')?.click();
+    if (typeof window.openSecretTeacherPanel === 'function') window.openSecretTeacherPanel(name, nip, '');
+  }, true);
+
+  window.submitStudentLogin = async function() {
+    const name = document.getElementById('loginStudentName')?.value.trim() || '';
+    const nis = document.getElementById('loginStudentNim')?.value.trim() || '';
+    const gradeInput = document.getElementById('loginStudentGrade');
+    const gradeChoice = gradeInput?.value || '';
+    const password = document.getElementById('loginStudentPassword')?.value || '';
+    const dbClient = window.risywaSupabase;
+
+    if (!name || !nis || !gradeInput || !password) {
+      setLoginAlert('Nama Lengkap, NIS, Kelas, dan Kata Sandi wajib diisi.');
+      return;
+    }
+    if (!dbClient?.functions?.invoke || !dbClient?.auth?.setSession) {
+      setLoginAlert('Koneksi Supabase belum siap. Muat ulang halaman lalu coba kembali.');
+      return;
+    }
+
+    setLoginAlert('Memeriksa akun siswa...', true);
+    try {
+      const response = await dbClient.functions.invoke('login-student', {
+        body: { full_name: name, nis, password }
+      });
+      const invokeError = response?.error;
+      const raw = response?.data;
+      if (invokeError) {
+        console.error('[Login Siswa] Edge Function error:', invokeError);
+        const serverMessage = raw?.error || raw?.message || invokeError.message;
+        setLoginAlert(serverMessage || 'Login gagal. Periksa Nama, NIS, kata sandi, dan koneksi internet.');
+        return;
+      }
+
+      // Dukung format respons langsung maupun respons yang membungkus session/data.
+      const payload = raw?.data && typeof raw.data === 'object' ? raw.data : raw;
+      const sessionPayload = payload?.session || payload?.auth?.session || raw?.session || {};
+      const accessToken = payload?.access_token || payload?.accessToken ||
+        sessionPayload?.access_token || sessionPayload?.accessToken || raw?.access_token || '';
+      const refreshToken = payload?.refresh_token || payload?.refreshToken ||
+        sessionPayload?.refresh_token || sessionPayload?.refreshToken || raw?.refresh_token || '';
+
+      if (!accessToken || !refreshToken) {
+        console.error('[Login Siswa] Respons login tidak berisi token sesi yang dikenali:', raw);
+        setLoginAlert(payload?.error || payload?.message || 'Server merespons, tetapi data sesi login tidak lengkap. Periksa format respons login-student.');
+        return;
+      }
+
+      const { data: sessionData, error: sessionError } = await dbClient.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+      if (sessionError || !sessionData?.session) {
+        console.error('[Login Siswa] Gagal memasang sesi Supabase:', sessionError);
+        setLoginAlert('Akun terverifikasi, tetapi sesi belum dapat disimpan di browser. Coba izinkan penyimpanan situs untuk halaman ini lalu masuk kembali.');
+        return;
+      }
+
+      const student = payload?.student || payload?.profile || raw?.student || {};
+      const normalizeStudentGrade = (value) => {
+        const normalized = String(value || '').toUpperCase().replace(/KELAS/g, '').trim();
+        return ['X', 'XI', 'XII'].includes(normalized) ? normalized : '';
+      };
+      const grade = normalizeStudentGrade(student.grade || payload?.grade || gradeChoice) || 'X';
+      const key = risywaAccountKey(student.nis || student.nim || nis);
+      if (!state.students || typeof state.students !== 'object') state.students = {};
+
+      // studentProfiles berada di closure script registry, bukan global.
+      // Ambil melalui helper yang diekspos oleh closure pemiliknya.
+      const availableProfiles = typeof window.risywaGetStudentProfiles === 'function'
+        ? window.risywaGetStudentProfiles()
+        : [];
+      const existingEntry = availableProfiles.find(([profileKey, profile]) =>
+        risywaAccountKey(profile.nis || profile.nim || profile.idCode || profileKey) === key
+      );
+      const profileKey = existingEntry ? existingEntry[0] : key;
+      const profile = existingEntry ? existingEntry[1] : {
+        schemaVersion: 1, role: 'student', userRole: 'student',
+        name: student.full_name || student.name || name,
+        fullName: student.full_name || student.name || name,
+        nim: String(student.nis || student.nim || nis),
+        nis: String(student.nis || student.nim || nis),
+        idCode: String(student.nis || student.nim || nis),
+        grade, verified: true, xp: 0, completed: {}, chapterResults: {},
+        createdAt: new Date().toISOString()
+      };
+      if (!existingEntry) state.students[profileKey] = profile;
+
+      state.userRole = 'student';
+      state.teacherMode = false;
+      state.teacherPreviewMode = false;
+      state.previewRole = '';
+      state.studentName = profile.name || student.full_name || student.name || name;
+      state.studentNim = String(profile.nim || profile.nis || nis);
+      state.studentIdCode = state.studentNim;
+      state.verified = true;
+      state.grade = grade;
+      currentGrade = grade;
+      state.xp = Number(profile.xp) || 0;
+      state.completed = { ...(profile.completed || {}) };
+      state.chapterResults = { ...(profile.chapterResults || {}) };
+      profile.lastLoginAt = new Date().toISOString();
+      profile.updatedAt = profile.lastLoginAt;
+      state.activeStudentKey = profileKey;
+
+      // Penyimpanan progres lokal bersifat tambahan; kegagalannya tidak boleh membatalkan Auth.
+      try { saveState(); } catch (storageError) {
+        console.warn('[Login Siswa] Progres lokal tidak dapat disimpan; sesi Auth tetap aktif:', storageError);
+      }
+      try {
+        enterAuthenticatedApp();
+      } catch (renderError) {
+        console.error('[Login Siswa] Sesi aktif, tetapi tampilan aplikasi gagal dibuka:', renderError);
+        setLoginAlert('Login berhasil, tetapi tampilan belum dapat dibuka. Muat ulang halaman untuk melanjutkan.');
+        return;
+      }
+      setLoginAlert('');
+      showToast('Selamat datang, ' + (profile.name || name) + '! Login berhasil.');
+    } catch (unexpectedError) {
+      console.error('[Login Siswa] Kesalahan saat memproses login:', unexpectedError);
+      setLoginAlert('Terjadi kendala saat memproses login. Periksa Console (F12) untuk detail, lalu coba kembali.');
+    }
+  };
+
+
+})();
+</script>
+
 
 </body>
 </html>
