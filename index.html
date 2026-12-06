@@ -10688,71 +10688,99 @@ exportTeacherProgressCSV = function() {
       if (typeof window.openSecretTeacherPanel === 'function') window.openSecretTeacherPanel(name, email, '');
     };
 
-    // ---- MASUK: Supabase Auth (email + password) + cek tabel risywa_teachers ----
+    // Satu sumber kredensial: email trim+lowercase, sandi apa adanya — identik untuk Daftar & Masuk
+    const creds = (emailId, passId) => ({ email: val(emailId).toLowerCase(), password: document.getElementById(passId)?.value || '' });
+    const fail = (el, e, ctx) => { el.style.color = ''; el.textContent = typeof e === 'string' ? e : window.risywaFriendlyError(e, ctx); };
+    const isInvalidCred = (e) => /invalid login credentials/i.test(String((e && e.message) || ''));
+    const isDup = (e) => !!e && (e.code === 'user_already_exists' || /already (been )?registered|already exists/i.test(String(e.message || '')));
+
+    // SATU jalur Masuk: dipakai tab "Masuk" DAN verifikasi akhir tab "Daftar" (jadi pasti konsisten)
+    async function teacherSignIn({ email, password }) {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) return { error: error || { message: 'Invalid login credentials' } };
+      const t = await db.from('risywa_teachers').select('full_name').eq('user_id', data.user.id).maybeSingle();
+      if (t.error) { await db.auth.signOut(); return { error: t.error, ctx: 'Gagal memeriksa peran Guru' }; }
+      if (!t.data) return { notTeacher: true };            // sesi sengaja dibiarkan aktif (dipakai register_teacher)
+      return { name: t.data.full_name || email };
+    }
+
+    // ---- MASUK ----
     loginForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
       const err = document.getElementById('risywaTeacherLoginError');
-      const email = val('risywaTeacherEmail').toLowerCase();
-      const password = document.getElementById('risywaTeacherPassword')?.value || '';
+      const c = creds('risywaTeacherEmail', 'risywaTeacherPassword');
       err.style.color = '';
-      if (!email || !password) { err.textContent = 'Lengkapi Email dan Kata Sandi.'; return; }
-      if (!emailOk(email)) { err.textContent = 'Format email tidak valid.'; return; }
+      if (!c.email || !c.password) { err.textContent = 'Lengkapi Email dan Kata Sandi.'; return; }
+      if (!emailOk(c.email)) { err.textContent = 'Format email tidak valid.'; return; }
       busy(loginForm, true); err.textContent = 'Memeriksa akun ke Supabase...'; err.style.color = '#0b5f85';
       try {
-        const { data, error } = await db.auth.signInWithPassword({ email, password });
-        if (error || !data?.user) { err.style.color = ''; err.textContent = window.risywaFriendlyError(error, 'Login gagal'); return; }
-        const t = await db.from('risywa_teachers').select('full_name').eq('user_id', data.user.id).maybeSingle();
-        err.style.color = '';
-        if (t.error) { await db.auth.signOut(); err.textContent = window.risywaFriendlyError(t.error, 'Gagal memeriksa peran Guru'); return; }
-        if (!t.data) {
+        const r = await teacherSignIn(c);
+        if (r.error) return fail(err, r.error, r.ctx || 'Login gagal');
+        if (r.notTeacher) {
           await db.auth.signOut();
-          err.textContent = 'Email & sandi benar, tetapi akun ini belum terdaftar sebagai Guru. Daftar lewat tab "Daftar Akun Guru Baru" (butuh PIN), atau jalankan supabase_setup_guru_juri.sql.';
-          return;
+          return fail(err, 'Email & sandi benar, tetapi akun ini belum terdaftar sebagai Guru. Daftar lewat tab "Daftar Akun Guru Baru" (butuh PIN), atau jalankan supabase_setup_guru_juri.sql.');
         }
-        finish(t.data.full_name || email, email);
-      } catch (ex) {
-        err.style.color = ''; err.textContent = window.risywaFriendlyError(ex, 'Login gagal');
-      } finally { busy(loginForm, false); }
+        err.textContent = '';
+        finish(r.name, c.email);
+      } catch (ex) { fail(err, ex, 'Login gagal'); }
+      finally { busy(loginForm, false); }
     }, true);
 
-    // ---- DAFTAR GURU BARU: cek PIN (server) -> signUp -> register_teacher ----
+    // ---- DAFTAR GURU BARU: PIN -> signUp (atau pakai akun yang sudah ada) -> register_teacher -> verifikasi login ----
     regForm.addEventListener('submit', async (event) => {
       event.preventDefault();
+      event.stopImmediatePropagation();
       const err = document.getElementById('risywaTeacherRegisterError');
-      const name = val('risywaRegName'), email = val('risywaRegEmail').toLowerCase();
-      const password = document.getElementById('risywaRegPassword')?.value || '';
+      const name = val('risywaRegName'), c = creds('risywaRegEmail', 'risywaRegPassword');
       const pin = document.getElementById('risywaRegPin')?.value || '';
+      const note = (m) => { err.style.color = '#0b5f85'; err.textContent = m; };
       err.style.color = '';
-      if (!name || !email || !password || !pin) { err.textContent = 'Lengkapi Nama, Email, Kata Sandi, dan PIN Pendaftaran.'; return; }
-      if (!emailOk(email)) { err.textContent = 'Format email tidak valid.'; return; }
-      if (password.length < 6) { err.textContent = 'Kata sandi minimal 6 karakter.'; return; }
-      busy(regForm, true); err.textContent = 'Memeriksa PIN...'; err.style.color = '#0b5f85';
+      if (!name || !c.email || !c.password || !pin) { err.textContent = 'Lengkapi Nama, Email, Kata Sandi, dan PIN Pendaftaran.'; return; }
+      if (!emailOk(c.email)) { err.textContent = 'Format email tidak valid.'; return; }
+      if (c.password.length < 6) { err.textContent = 'Kata sandi minimal 6 karakter.'; return; }
+      busy(regForm, true); note('Memeriksa PIN...');
       try {
         const chk = await db.rpc('verify_teacher_pin', { p_pin: pin });
-        if (chk.error) { err.style.color = ''; err.textContent = window.risywaFriendlyError(chk.error, 'Gagal memeriksa PIN'); return; }
-        if (chk.data !== true) { err.style.color = ''; err.textContent = 'PIN pendaftaran guru salah.'; return; }
-        err.textContent = 'Membuat akun di Supabase...';
-        const su = await db.auth.signUp({ email, password, options: { data: { full_name: name, role: 'teacher' } } });
-        if (su.error) { err.style.color = ''; err.textContent = window.risywaFriendlyError(su.error, 'Pendaftaran gagal'); return; }
-        let session = su.data?.session;
-        if (!session) {
-          // Confirm email aktif ATAU email sudah terdaftar: coba masuk langsung.
-          const si = await db.auth.signInWithPassword({ email, password });
-          session = si.data?.session;
-          if (!session) {
-            err.style.color = '';
-            err.textContent = si.error ? window.risywaFriendlyError(si.error, 'Akun dibuat tetapi belum bisa masuk') : 'Akun dibuat, tetapi belum aktif. Matikan "Confirm email" di Supabase (Authentication → Sign In / Providers → Email) atau konfirmasi lewat email, lalu masuk.';
-            return;
-          }
+        if (chk.error) return fail(err, chk.error, 'Gagal memeriksa PIN');
+        if (chk.data !== true) return fail(err, 'PIN pendaftaran guru salah.');
+
+        // 1) Buat akun. Email yang sudah ada TIDAK lagi dianggap sukses semu:
+        //    (a) error "already registered", atau (b) signUp "semu" saat Confirm email aktif (identities kosong).
+        note('Membuat akun di Supabase...');
+        const su = await db.auth.signUp({ email: c.email, password: c.password, options: { data: { full_name: name, role: 'teacher' } } });
+        const ids = su.data?.user?.identities;
+        const existed = isDup(su.error) || (!su.error && Array.isArray(ids) && ids.length === 0);
+        if (su.error && !existed) return fail(err, su.error, 'Pendaftaran gagal');
+
+        // 2) Masuk dengan kredensial yang SAMA lewat jalur Masuk (sesi diperlukan oleh register_teacher)
+        let r = await teacherSignIn(c);
+        if (r.error) {
+          return fail(err, (existed && isInvalidCred(r.error))
+            ? 'Email ini sudah terdaftar dengan kata sandi yang berbeda. Masuk dengan kata sandi lama di tab "Masuk", atau hapus user tersebut di Supabase → Authentication → Users lalu daftar ulang.'
+            : r.error, r.ctx || 'Akun dibuat tetapi belum bisa masuk');
         }
-        const reg = await db.rpc('register_teacher', { p_pin: pin, p_name: name });
-        if (reg.error) { await db.auth.signOut(); err.style.color = ''; err.textContent = window.risywaFriendlyError(reg.error, 'Akun dibuat tetapi gagal didaftarkan sebagai Guru'); return; }
-        finish(name, email);
+
+        // 3) Daftarkan peran Guru (dilewati bila sudah terdaftar; duplikat 23505 dianggap sukses)
+        if (r.notTeacher) {
+          note('Mendaftarkan peran Guru...');
+          const reg = await db.rpc('register_teacher', { p_pin: pin, p_name: name });
+          if (reg.error && reg.error.code !== '23505') { await db.auth.signOut(); return fail(err, reg.error, 'Akun dibuat tetapi gagal didaftarkan sebagai Guru'); }
+        }
+
+        // 4) Verifikasi: keluar lalu masuk ulang persis seperti tab "Masuk". Gagal = jangan klaim sukses.
+        note('Memverifikasi login...');
+        await db.auth.signOut();
+        r = await teacherSignIn(c);
+        if (r.error || r.notTeacher) {
+          await db.auth.signOut();
+          return fail(err, r.error || 'Akun tersimpan, tetapi peran Guru belum terbaca. Pastikan supabase_setup_guru_juri.sql sudah dijalankan.', r.ctx || 'Verifikasi login gagal');
+        }
+        err.textContent = '';
+        finish(r.name || name, c.email);
         if (typeof window.showToast === 'function') window.showToast('Akun Guru berhasil dibuat & tersimpan di Supabase.');
-      } catch (ex) {
-        err.style.color = ''; err.textContent = window.risywaFriendlyError(ex, 'Pendaftaran gagal');
-      } finally { busy(regForm, false); }
+      } catch (ex) { fail(err, ex, 'Pendaftaran gagal'); }
+      finally { busy(regForm, false); }
     });
   })();
 
@@ -11919,10 +11947,33 @@ window.teacherAddSlide=function(id){if(id&&id.startsWith("xii-")){const f=findCh
     const prior=state.students[key]||{};
     const profile={...prior,schemaVersion:1,role:'student',userRole:'student',name:DEMO.name,fullName:DEMO.name,nim:DEMO.nis,nis:DEMO.nis,idCode:DEMO.nis,grade:selectedGrade,verified:true,isDemo:true,xp:Number(prior.xp)||0,completed:{...(prior.completed||{})},chapterResults:{...(prior.chapterResults||{})},updatedAt:new Date().toISOString(),createdAt:prior.createdAt||new Date().toISOString()};
     state.students[key]=profile;state.userRole='student';state.teacherMode=false;state.teacherPreviewMode=false;state.previewRole='';state.studentName=DEMO.name;state.studentNim=DEMO.nis;state.studentIdCode=DEMO.nis;state.verified=true;state.grade=selectedGrade;currentGrade=selectedGrade;state.xp=profile.xp;state.completed={...profile.completed};state.chapterResults={...profile.chapterResults};state.activeStudentKey=key;
+    // [DEMO-SYNC] Daftarkan akun demo ke whitelist siswa agar progresnya lolos filter studentProfiles() dan tampil di Panel Guru/Rapor.
+    try{
+      const WL='risywachem_student_whitelist_v1';let wl=[];
+      try{wl=JSON.parse(localStorage.getItem(WL)||'[]')||[];}catch(_){wl=[];}
+      wl=wl.filter(it=>risywaAccountKey(it&&it.nis)!==key);
+      wl.push({name:DEMO.name,nis:DEMO.nis,grade:selectedGrade});
+      localStorage.setItem(WL,JSON.stringify(wl));
+    }catch(e){console.warn('[Demo] Whitelist demo gagal diperbarui:',e);}
     try{saveState();}catch(e){console.warn('[Demo] Progres demo tidak dapat disimpan:',e);}
     setLoginAlert('Sesi demo Kelas '+selectedGrade+' aktif. Progres demo tersimpan di perangkat ini.',true);
     enterAuthenticatedApp();showToast('Selamat datang, Siswa Demo · Kelas '+selectedGrade+'!');
   };
+
+  // [DEMO-UNLOCK] Buka semua misi & tahap HANYA untuk sesi Akun Demo. Siswa reguler & Mode Juri tetap memakai aturan kunci semula.
+  function isDemoStudentSession(){
+    try{
+      if(!state||state.userRole!=='student'||isTeacherMode())return false;
+      const p=state.students&&state.students[state.activeStudentKey];
+      return !!(p&&p.isDemo===true&&!p.isJuri&&String(state.studentNim)===DEMO.nis&&state.studentName===DEMO.name);
+    }catch(e){return false;}
+  }
+  const prevDemoChapterUnlocked=window.isChapterUnlocked||isChapterUnlocked;
+  window.isChapterUnlocked=function(){return isDemoStudentSession()?true:prevDemoChapterUnlocked.apply(this,arguments);};
+  try{isChapterUnlocked=window.isChapterUnlocked;}catch(e){}
+  const prevDemoCanUnlock=window.canUnlockStage||canUnlockStage;
+  window.canUnlockStage=function(){return isDemoStudentSession()?true:prevDemoCanUnlock.apply(this,arguments);};
+  try{canUnlockStage=window.canUnlockStage;}catch(e){}
 
   // Restore all teacher-managed content only after all three curriculum levels exist.
   function restoreManagedContent(){
